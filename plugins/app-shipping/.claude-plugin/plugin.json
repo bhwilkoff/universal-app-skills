@@ -1,6 +1,6 @@
 {
   "name": "app-shipping",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "App Shipping",
   "description": "Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, agent-drafted emails whose links survive, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.",
   "author": {

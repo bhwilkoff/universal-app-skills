@@ -1,6 +1,6 @@
 # App Data
 
-Data and catalogs: build the data once and let every app read it, stable IDs, images on a CDN, pictures and catalogs you did not make, archive.org, feeds ranked by values, honest prices, trading without touching money, and apps that hold people's financial data.
+Data and catalogs: build the data once and let every app read it, stable IDs, images on a CDN, pictures and catalogs you did not make, archive.org, checked facts from Wikipedia, feeds ranked by values, honest prices, trading without touching money, and apps that hold people's financial data.
 
 Part of the `universal-app-skills` marketplace. From a terminal:
 
@@ -22,6 +22,7 @@ Each skill below can be called as `/app-data:<skill>`, and Claude also reaches f
 - `artwork-presentation-design`: Use when designing how images of MIXED, unknown, or uncontrolled aspect ratios appear in one slot (a page header, a hero band, Now Playing art, a detail figure, a tile, an avatar), on any platform.
 - `uniform-imagery-design`: Use when images you did not make (archival photographs, halftone scans, cartoons, title cards, lobby cards, plaques, group photos, user uploads) must read as ONE set in a repeated slot (a face wall, a show tile, a...
 - `content-corpus-derivation`: Use when the app ships a CORPUS derived from a messy external source
+- `wikipedia-fact-extraction`: Use when an app turns Wikipedia or Wikidata into checked facts, cards, or questions at build time.
 - `evidence-gated-catalog-curation`: Use when an app serves a catalog it did not author (public-domain media, an archive, user uploads, third-party metadata) and must decide what to show, hide, recommend, or say about each item.
 - `catalog-experience-design`: Use when designing how a LARGE, UNEVENLY DESCRIBED catalog (tens of thousands of items you did not author, most of them sparse) is found, listened to or watched, made from, and shared, on any platform.
 - `internet-archive-source`: Use when an app or pipeline reads archive.org (the Internet Archive): enumerating collections, fetching item metadata, picking a playable file, streaming audio or video, harvesting reviews/views/lists, or building a...

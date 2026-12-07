@@ -2,14 +2,14 @@
 
 I want the lessons from every app I've shipped to be there the next time I, or anyone, sits down to build one. These are the skills I wrote while building apps from the [Universal App Template](https://github.com/bhwilkoff/UniversalAppTemplate), packaged as Claude plugins so they travel with you into Claude Code, the Claude desktop app and claude.ai, not just into projects made from the template.
 
-There are 80 skills in seven plugins. Install the ones that match the work in front of you.
+There are 81 skills in seven plugins. Install the ones that match the work in front of you.
 
 | Plugin | What it holds | Skills |
 |---|---|---|
 | `app-method` | The method behind every feature: the four human-shaped questions, the order of a change, decision logs, the four states of every list, a look drawn from the app's own why | 14 |
 | `app-platforms` | One app on the web, iPhone and iPad, the Mac, Android and Windows, plus parity, multiplayer, camera recognition, 3D, live media, SharePlay in production, and OAuth from an installed app | 18 |
 | `app-tv` | Apple TV, Google TV and Fire TV, Samsung and LG, Roku | 6 |
-| `app-data` | Shared data, stable IDs, images, catalogs, archive.org, honest prices, finance apps | 18 |
+| `app-data` | Shared data, stable IDs, images, catalogs, archive.org, facts from Wikipedia, honest prices, finance apps | 19 |
 | `app-shipping` | Device testing, every store's submission from the command line, emails whose links survive, CI, metrics, secrets, ending an app well | 15 |
 | `app-learning` | Learning platforms on GitHub and Google, shared canvases, Meet add-ons, live sessions, Claude connectors | 5 |
 | `app-social` | Teasers, short videos, posts made by hand, a privacy review before pictures of people go public | 4 |

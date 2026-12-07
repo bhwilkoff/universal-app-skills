@@ -1,8 +1,8 @@
 {
   "name": "app-data",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "App Data",
-  "description": "Data and catalogs: build the data once and let every app read it, stable IDs, images on a CDN, pictures and catalogs you did not make, archive.org, feeds ranked by values, honest prices, trading without touching money, and apps that hold people's financial data.",
+  "description": "Data and catalogs: build the data once and let every app read it, stable IDs, images on a CDN, pictures and catalogs you did not make, archive.org, checked facts from Wikipedia, feeds ranked by values, honest prices, trading without touching money, and apps that hold people's financial data.",
   "author": {
     "name": "Ben Wilkoff",
     "url": "https://learningischange.com"
