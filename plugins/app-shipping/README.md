@@ -1,6 +1,6 @@
 # App Shipping
 
-Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.
+Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, agent-drafted emails whose links survive, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.
 
 Part of the `universal-app-skills` marketplace. From a terminal:
 
@@ -17,6 +17,7 @@ Each skill below can be called as `/app-shipping:<skill>`, and Claude also reach
 - `concurrent-agent-device-leases`: Use when more than one agent session drives the same physical test devices (two Claude Code sessions in different repos sharing a bench of phones and TVs), or any runner that force-stops apps and resets device state.
 - `store-submission-playbook`: Use when preparing ANY store submission (App Store iOS/iPadOS/tvOS/macOS, Google Play, Amazon Appstore, Roku, Samsung Tizen, Microsoft Store): TestFlight/internal tracks, listings, screenshots, signing, review prep,...
 - `review-demo-video`: Use before recording ANY screencast or demo video that a reviewer or a viewer will judge, such as a Google OAuth verification video, a Google Workspace Marketplace review screencast, an App Store or Play review...
+- `connector-drafted-email-links`: Use whenever an agent writes or edits a Gmail draft through the claude.ai Gmail connector (create_draft, update_draft) and the email holds any link or web address: a reviewer reply, an invitation, a support answer, a...
 - `cloud-appstore-submission`: Use when building, signing, uploading or submitting any Apple App Store build (iOS / iPadOS / tvOS / macOS), especially from a dev Mac running a beta OS.
 - `apple-app-store-cli-submission`: The version / release / review half of an Apple App Store ship, from the CLI, behind the generic `cloud-appstore-submission` skill (consult that first for build, sign, upload).
 - `play-cli-submission`: Use when shipping an Android build (AAB) to Google Play without the Play Console GUI, from CI (play-release.yml builds to internal; promote the SAME versionCode with play_promote.py) or the CLI (submit-play.sh).

@@ -49,7 +49,7 @@
     {
       "name": "app-platforms",
       "displayName": "App Platforms",
-      "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, and streaming from hosts you do not control.",
+      "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, streaming from hosts you do not control, SharePlay in production, and OAuth from an installed app.",
       "keywords": [
         "web",
         "ios",
@@ -75,7 +75,9 @@
         "realitykit-3d-card-rendering",
         "3d-feature-sim-validation",
         "live-capture-and-broadcast",
-        "resilient-media-streaming"
+        "resilient-media-streaming",
+        "shareplay-production-lessons",
+        "installed-app-oauth"
       ]
     },
     {
@@ -136,7 +138,7 @@
     {
       "name": "app-shipping",
       "displayName": "App Shipping",
-      "description": "Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.",
+      "description": "Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, agent-drafted emails whose links survive, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.",
       "keywords": [
         "testing",
         "app-store",
@@ -151,6 +153,7 @@
         "concurrent-agent-device-leases",
         "store-submission-playbook",
         "review-demo-video",
+        "connector-drafted-email-links",
         "cloud-appstore-submission",
         "apple-app-store-cli-submission",
         "play-cli-submission",
@@ -206,7 +209,7 @@
       "upstream": "dpearson2699/swift-ios-skills",
       "install": "all-ios-skills@swift-ios-skills",
       "license": "PolyForm Perimeter 1.0.0",
-      "note": "86 Apple framework skills. The upstream plugin is newer than the vendored copies. shareplay-activities in the template also carries Ben's 'Production lessons (shipped, Archive Watch 2026-09)' section, which upstream does not have.",
+      "note": "86 Apple framework skills. The upstream plugin is newer than the vendored copies. Ben's production lessons that used to be amended into shareplay-activities and authentication now ship in his own skills, shareplay-production-lessons and installed-app-oauth (app-platforms).",
       "skills": [
         "swiftui-patterns",
         "swiftui-navigation",

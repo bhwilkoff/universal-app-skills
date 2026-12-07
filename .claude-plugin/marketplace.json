@@ -22,7 +22,7 @@
     {
       "name": "app-platforms",
       "source": "./plugins/app-platforms",
-      "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, and streaming from hosts you do not control.",
+      "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, streaming from hosts you do not control, SharePlay in production, and OAuth from an installed app.",
       "category": "development",
       "keywords": [
         "web",
@@ -66,7 +66,7 @@
     {
       "name": "app-shipping",
       "source": "./plugins/app-shipping",
-      "description": "Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.",
+      "description": "Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, agent-drafted emails whose links survive, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.",
       "category": "development",
       "keywords": [
         "testing",

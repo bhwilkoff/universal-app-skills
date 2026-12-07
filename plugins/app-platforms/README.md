@@ -1,6 +1,6 @@
 # App Platforms
 
-One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, and streaming from hosts you do not control.
+One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, streaming from hosts you do not control, SharePlay in production, and OAuth from an installed app.
 
 Part of the `universal-app-skills` marketplace. From a terminal:
 
@@ -28,6 +28,8 @@ Each skill below can be called as `/app-platforms:<skill>`, and Claude also reac
 - `3d-feature-sim-validation`: Use when iterating on 3D / RealityKit / video-render features where you cannot directly see the on-device output.
 - `live-capture-and-broadcast`: Use when an app captures a camera, microphone, another app's audio, or a window, mixes it with media it plays, or publishes live (RTMP/RTMPS to YouTube or Twitch, or records several sources to a file).
 - `resilient-media-streaming`: Use when streaming video/audio from hosts you don't control (archives, CDNs with idle-connection resets, redirect-heavy origins), when playback "stalls every minute or two" despite good bandwidth, or when porting...
+- `shareplay-production-lessons`: Use with shareplay-activities whenever you build, debug, or verify SharePlay (Group Activities) in a shipped tvOS, iOS, or macOS app, especially coordinated playback.
+- `installed-app-oauth`: Use when an installed app (iOS, iPadOS, macOS, tvOS, Android, or a TV) signs a person in to a third-party provider such as Google, YouTube, or Twitch, or when a sign-in button, token refresh, or redirect breaks.
 
 ## Where these came from
 

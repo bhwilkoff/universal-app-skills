@@ -1,8 +1,8 @@
 {
   "name": "app-platforms",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "App Platforms",
-  "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, and streaming from hosts you do not control.",
+  "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, streaming from hosts you do not control, SharePlay in production, and OAuth from an installed app.",
   "author": {
     "name": "Ben Wilkoff",
     "url": "https://learningischange.com"
