@@ -67,6 +67,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898319+github-actions[bot]@users.noreply.github.com"
           printf 'Sync from UniversalAppTemplate %s\n\n%s\n' "${{ steps.build.outputs.sha }}" "$changed" | git commit -q -F -
+          git pull -q --rebase origin main
           git push
           { echo "Synced from template ${{ steps.build.outputs.sha }}:"; echo; echo "$changed" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
 
