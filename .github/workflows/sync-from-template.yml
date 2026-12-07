@@ -1,0 +1,86 @@
+# Rebuilds the plugins from the Universal App Template's .claude/skills.
+# Green means it checked; the summary says whether anything changed.
+# Red means broken: a skill named in groups.json is gone from the template,
+# or a manifest no longer parses. A new skill that still needs a plugin is
+# not broken; it opens (or updates) one issue instead.
+name: Sync skills from the template
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [groups.json, scripts/**, .github/workflows/sync-from-template.yml]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sync-from-template
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the template's skills
+        uses: actions/checkout@v4
+        with:
+          repository: bhwilkoff/UniversalAppTemplate
+          path: template
+          sparse-checkout: .claude/skills
+
+      - name: Rebuild the plugins
+        id: build
+        run: |
+          set -o pipefail
+          python3 scripts/build-from-template.py template | tee build.log
+          echo "sha=$(git -C template rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Check every manifest parses
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          files = [pathlib.Path(".claude-plugin/marketplace.json"), *pathlib.Path("plugins").glob("*/.claude-plugin/plugin.json")]
+          for f in files:
+              json.loads(f.read_text())
+          for s in pathlib.Path("plugins").glob("*/skills/*/SKILL.md"):
+              head = s.read_text(encoding="utf-8").split("---")[1]
+              assert "name:" in head and "description:" in head, f"{s} has no name or description"
+          print(f"{len(files)} manifests and every SKILL.md read cleanly")
+          PY
+
+      - name: Commit what changed
+        run: |
+          rm -rf template
+          git add -A plugins .claude-plugin
+          if git diff --cached --quiet; then
+            echo "No skill changed since the last sync (template ${{ steps.build.outputs.sha }})." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          changed=$(git diff --cached --name-only | sed -n 's#^plugins/\([^/]*\)/skills/\([^/]*\)/.*#\1/\2#p' | sort -u)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898319+github-actions[bot]@users.noreply.github.com"
+          printf 'Sync from UniversalAppTemplate %s\n\n%s\n' "${{ steps.build.outputs.sha }}" "$changed" | git commit -q -F -
+          git push
+          { echo "Synced from template ${{ steps.build.outputs.sha }}:"; echo; echo "$changed" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Ask for a plugin for new skills
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          new=$(sed -n 's/^In the template but not in groups.json yet: //p' build.log)
+          title="New skills in the template need a plugin"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -z "$new" ]; then
+            [ -n "$open" ] && gh issue close "$open" -c "Every skill in the template has a place now."
+            exit 0
+          fi
+          body=$(printf 'These skills are in the template but not in `groups.json`: %s\n\nAdd each to a plugin in `groups.json` (or to `not_packaged` with its upstream), then run this workflow.' "$new")
+          if [ -n "$open" ]; then gh issue edit "$open" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+          echo "Needs a plugin: $new" >> "$GITHUB_STEP_SUMMARY"

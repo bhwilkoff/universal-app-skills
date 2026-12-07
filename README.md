@@ -60,6 +60,8 @@ The template is still where I write and fix skills. This repo is built from it, 
 python3 scripts/build-from-template.py ../UniversalAppTemplate
 ```
 
+A GitHub Action (`.github/workflows/sync-from-template.yml`) runs this every hour and on demand, commits any change, and bumps the version of each plugin whose skills changed. So the way to iterate on a skill is to change it in the template (or upstream it there from an app repo); it reaches the plugins within the hour. An edit made here by hand is overwritten by the next sync. A new skill in the template opens an issue here asking which plugin it belongs to.
+
 A plugin's version goes up only when one of its skills changed, which is what tells Claude Code and claude.ai there is something new. A new skill in the template needs a line in `groups.json` before the script will pick it up.
 
 Some skills point at scripts in the template's `tools/` folder. Those steps only run inside a project built from the template. The thinking in them works anywhere.
