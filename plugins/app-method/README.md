@@ -30,3 +30,5 @@ Each skill below can be called as `/app-method:<skill>`, and Claude also reaches
 ## Where these came from
 
 Every skill here is copied as written from `.claude/skills/` in [UniversalAppTemplate](https://github.com/bhwilkoff/UniversalAppTemplate).
+
+A few of them point at scripts in that template's `tools/` folder, so those steps only run in a project built from the template: `mobile-first-density-design`, `make-it-look-like-itself`. The rest of each skill, the reasoning and the patterns, works anywhere.

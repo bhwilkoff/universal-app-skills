@@ -32,3 +32,5 @@ Each skill below can be called as `/app-platforms:<skill>`, and Claude also reac
 ## Where these came from
 
 Every skill here is copied as written from `.claude/skills/` in [UniversalAppTemplate](https://github.com/bhwilkoff/UniversalAppTemplate).
+
+A few of them point at scripts in that template's `tools/` folder, so those steps only run in a project built from the template: `web-platform-patterns`, `ios-production-gotchas`, `ios-share-extension`, `android-production-gotchas`, `windows-production-gotchas`. The rest of each skill, the reasoning and the patterns, works anywhere.

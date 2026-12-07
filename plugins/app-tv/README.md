@@ -22,3 +22,5 @@ Each skill below can be called as `/app-tv:<skill>`, and Claude also reaches for
 ## Where these came from
 
 Every skill here is copied as written from `.claude/skills/` in [UniversalAppTemplate](https://github.com/bhwilkoff/UniversalAppTemplate).
+
+A few of them point at scripts in that template's `tools/` folder, so those steps only run in a project built from the template: `smart-tv-platform-expansion`, `androidtv-compose-focus`, `smarttv-web-app`, `roku-brightscript-app`. The rest of each skill, the reasoning and the patterns, works anywhere.

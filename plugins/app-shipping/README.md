@@ -30,3 +30,5 @@ Each skill below can be called as `/app-shipping:<skill>`, and Claude also reach
 ## Where these came from
 
 Every skill here is copied as written from `.claude/skills/` in [UniversalAppTemplate](https://github.com/bhwilkoff/UniversalAppTemplate).
+
+A few of them point at scripts in that template's `tools/` folder, so those steps only run in a project built from the template: `autonomous-fleet-testing`, `concurrent-agent-device-leases`, `store-submission-playbook`, `cloud-appstore-submission`, `apple-app-store-cli-submission`, `play-cli-submission`, `product-pulse-dashboard`, `store-metrics-pipelines`, `ci-fleet-engineering`, `autonomous-loop-cadence`, `secrets-without-bookkeeping`. The rest of each skill, the reasoning and the patterns, works anywhere.
