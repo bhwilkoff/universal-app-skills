@@ -33,7 +33,6 @@ jobs:
         with:
           repository: bhwilkoff/UniversalAppTemplate
           path: template
-          sparse-checkout: .claude/skills
 
       - name: Rebuild the plugins
         id: build
