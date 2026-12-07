@@ -1,0 +1,23 @@
+# App Learning
+
+Learning platforms: leaning on GitHub and Google instead of running servers, shared canvases, Google Meet add-ons, live class sessions, and letting a person's own Claude read their data through a connector.
+
+Part of the `universal-app-skills` marketplace. From a terminal:
+
+```
+claude plugin install app-learning@universal-app-skills
+```
+
+Each skill below can be called as `/app-learning:<skill>`, and Claude also reaches for it on its own when the work fits.
+
+## Skills
+
+- `github-and-google-learning-infrastructure`: Use when a learning platform (or any free community app) leans on GitHub and Google for identity, storage, notifications, and scheduling instead of running its own: GitHub sign-in through a GitHub App, an...
+- `shared-canvas-editing`: Use when many people edit one canvas, board, or document of elements at the same time (an Excalidraw whiteboard, sticky notes, votes, a shared diagram) on a broadcast channel plus a saved copy.
+- `google-meet-addon`: Use when building, testing, or debugging a Google Meet add-on (Meet Add-ons SDK: side panel + main stage, activities, frame-to-frame messages) or any web app meant to run inside Meet.
+- `live-learning-sessions`: Use when building or running live class sessions on a shared backend (cohorts, workshops, a classroom in a video call): a run of show everyone follows, questions answered live, guests who join by link, breakout...
+- `claude-connector-mcp`: Use when an app should let a person's own Claude (claude.ai, Claude Duet, Cowork, Claude Code, Claude mobile) read their data in the app through a remote MCP server, and when preparing that server for Anthropic's...
+
+## Where these came from
+
+Every skill here is copied as written from `.claude/skills/` in [UniversalAppTemplate](https://github.com/bhwilkoff/UniversalAppTemplate).

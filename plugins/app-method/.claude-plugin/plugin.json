@@ -1,0 +1,20 @@
+{
+  "name": "app-method",
+  "version": "1.0.0",
+  "displayName": "App Method",
+  "description": "The method behind every feature: the four human-shaped questions, the order of a change, decision logs, design docs that bind, the four states of every list, density, native controls first, a look drawn from the app's own why, and an AI review that never grades.",
+  "author": {
+    "name": "Ben Wilkoff",
+    "url": "https://learningischange.com"
+  },
+  "homepage": "https://github.com/bhwilkoff/UniversalAppTemplate",
+  "repository": "https://github.com/bhwilkoff/universal-app-skills",
+  "license": "MIT",
+  "keywords": [
+    "method",
+    "design",
+    "learning",
+    "human-shaped",
+    "decisions"
+  ]
+}

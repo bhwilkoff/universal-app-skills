@@ -1,0 +1,21 @@
+{
+  "name": "app-shipping",
+  "version": "1.0.0",
+  "displayName": "App Shipping",
+  "description": "Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.",
+  "author": {
+    "name": "Ben Wilkoff",
+    "url": "https://learningischange.com"
+  },
+  "homepage": "https://github.com/bhwilkoff/UniversalAppTemplate",
+  "repository": "https://github.com/bhwilkoff/universal-app-skills",
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "app-store",
+    "google-play",
+    "ci",
+    "release",
+    "metrics"
+  ]
+}

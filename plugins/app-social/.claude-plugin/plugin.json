@@ -1,0 +1,20 @@
+{
+  "name": "app-social",
+  "version": "1.0.0",
+  "displayName": "App Social",
+  "description": "Social media made by hand: vertical teasers, short videos cut from real footage, posts a person makes and posts themselves, and a privacy review before pictures of people go public.",
+  "author": {
+    "name": "Ben Wilkoff",
+    "url": "https://learningischange.com"
+  },
+  "homepage": "https://github.com/bhwilkoff/UniversalAppTemplate",
+  "repository": "https://github.com/bhwilkoff/universal-app-skills",
+  "license": "MIT",
+  "keywords": [
+    "social",
+    "video",
+    "reels",
+    "campaign",
+    "privacy"
+  ]
+}

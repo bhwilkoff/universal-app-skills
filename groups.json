@@ -1,0 +1,334 @@
+{
+  "marketplace": {
+    "name": "universal-app-skills",
+    "description": "Ben Wilkoff's skills from the Universal App Template, the lessons from shipping real apps, packaged as Claude plugins.",
+    "owner": {
+      "name": "Ben Wilkoff",
+      "url": "https://learningischange.com"
+    }
+  },
+  "plugin_defaults": {
+    "author": {
+      "name": "Ben Wilkoff",
+      "url": "https://learningischange.com"
+    },
+    "homepage": "https://github.com/bhwilkoff/UniversalAppTemplate",
+    "repository": "https://github.com/bhwilkoff/universal-app-skills",
+    "license": "MIT",
+    "category": "development"
+  },
+  "plugins": [
+    {
+      "name": "app-method",
+      "displayName": "App Method",
+      "description": "The method behind every feature: the four human-shaped questions, the order of a change, decision logs, design docs that bind, the four states of every list, density, native controls first, a look drawn from the app's own why, and an AI review that never grades.",
+      "keywords": [
+        "method",
+        "design",
+        "learning",
+        "human-shaped",
+        "decisions"
+      ],
+      "skills": [
+        "learning-orientation-design",
+        "feature-shipping-discipline",
+        "architectural-decision-log",
+        "binding-design-doc-discipline",
+        "universal-feature-states",
+        "mobile-first-density-design",
+        "native-platform-first",
+        "learner-experience-design",
+        "make-it-look-like-itself",
+        "human-shaped-review",
+        "two-agent-handoff",
+        "3d-feature-debug-loop",
+        "third-party-revocation-resilience",
+        "third-party-ip-monetization"
+      ]
+    },
+    {
+      "name": "app-platforms",
+      "displayName": "App Platforms",
+      "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, and streaming from hosts you do not control.",
+      "keywords": [
+        "web",
+        "ios",
+        "macos",
+        "android",
+        "windows",
+        "parity",
+        "multiplatform"
+      ],
+      "skills": [
+        "web-platform-patterns",
+        "ios-production-gotchas",
+        "ios-share-extension",
+        "macos-platform-patterns",
+        "macos-native-app-shell",
+        "android-production-gotchas",
+        "windows-production-gotchas",
+        "multiplatform-expansion-method",
+        "cross-platform-parity-discipline",
+        "cross-platform-determinism",
+        "cross-platform-multiplayer",
+        "camera-recognition-pipeline",
+        "realitykit-3d-card-rendering",
+        "3d-feature-sim-validation",
+        "live-capture-and-broadcast",
+        "resilient-media-streaming"
+      ]
+    },
+    {
+      "name": "app-tv",
+      "displayName": "App TV",
+      "description": "The living room: Apple TV focus and ten-foot type, Google TV and Fire TV, Samsung and LG web apps, Roku in BrightScript, and the detail screens that came out the same on every television.",
+      "keywords": [
+        "tvos",
+        "android-tv",
+        "fire-tv",
+        "roku",
+        "tizen",
+        "webos",
+        "ten-foot"
+      ],
+      "skills": [
+        "tvos-platform-patterns",
+        "smart-tv-platform-expansion",
+        "androidtv-compose-focus",
+        "smarttv-web-app",
+        "roku-brightscript-app",
+        "ten-foot-detail-design"
+      ]
+    },
+    {
+      "name": "app-data",
+      "displayName": "App Data",
+      "description": "Data and catalogs: build the data once and let every app read it, stable IDs, images on a CDN, pictures and catalogs you did not make, archive.org, feeds ranked by values, honest prices, trading without touching money, and apps that hold people's financial data.",
+      "keywords": [
+        "data",
+        "catalog",
+        "images",
+        "sync",
+        "backend",
+        "finance"
+      ],
+      "skills": [
+        "shared-data-plane-contract",
+        "web-catalog-data-layer",
+        "web-content-extraction",
+        "canonical-entity-identity",
+        "per-ecosystem-sync-islands",
+        "zero-cost-hosted-backend",
+        "image-cdn-discipline",
+        "artwork-presentation-design",
+        "uniform-imagery-design",
+        "content-corpus-derivation",
+        "evidence-gated-catalog-curation",
+        "catalog-experience-design",
+        "internet-archive-source",
+        "values-based-feed-ranking",
+        "provenance-honest-market-data",
+        "marketplace-adjacent-design",
+        "finance-app-foundations",
+        "money-story-design"
+      ]
+    },
+    {
+      "name": "app-shipping",
+      "displayName": "App Shipping",
+      "description": "Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.",
+      "keywords": [
+        "testing",
+        "app-store",
+        "google-play",
+        "ci",
+        "release",
+        "metrics"
+      ],
+      "skills": [
+        "device-observation-harness",
+        "autonomous-fleet-testing",
+        "concurrent-agent-device-leases",
+        "store-submission-playbook",
+        "review-demo-video",
+        "cloud-appstore-submission",
+        "apple-app-store-cli-submission",
+        "play-cli-submission",
+        "product-pulse-dashboard",
+        "store-metrics-pipelines",
+        "ci-fleet-engineering",
+        "autonomous-loop-cadence",
+        "secrets-without-bookkeeping",
+        "app-sunset-playbook"
+      ]
+    },
+    {
+      "name": "app-learning",
+      "displayName": "App Learning",
+      "description": "Learning platforms: leaning on GitHub and Google instead of running servers, shared canvases, Google Meet add-ons, live class sessions, and letting a person's own Claude read their data through a connector.",
+      "keywords": [
+        "learning",
+        "cohorts",
+        "google-meet",
+        "mcp",
+        "connector",
+        "whiteboard"
+      ],
+      "skills": [
+        "github-and-google-learning-infrastructure",
+        "shared-canvas-editing",
+        "google-meet-addon",
+        "live-learning-sessions",
+        "claude-connector-mcp"
+      ]
+    },
+    {
+      "name": "app-social",
+      "displayName": "App Social",
+      "description": "Social media made by hand: vertical teasers, short videos cut from real footage, posts a person makes and posts themselves, and a privacy review before pictures of people go public.",
+      "keywords": [
+        "social",
+        "video",
+        "reels",
+        "campaign",
+        "privacy"
+      ],
+      "skills": [
+        "social-video-teaser-craft",
+        "short-video-editing",
+        "social-post-craft",
+        "media-privacy-review"
+      ]
+    }
+  ],
+  "not_packaged": {
+    "swift-ios-skills": {
+      "upstream": "dpearson2699/swift-ios-skills",
+      "install": "all-ios-skills@swift-ios-skills",
+      "license": "PolyForm Perimeter 1.0.0",
+      "note": "86 Apple framework skills. The upstream plugin is newer than the vendored copies. shareplay-activities in the template also carries Ben's 'Production lessons (shipped, Archive Watch 2026-09)' section, which upstream does not have.",
+      "skills": [
+        "swiftui-patterns",
+        "swiftui-navigation",
+        "swiftui-layout-components",
+        "swiftui-animation",
+        "swiftui-gestures",
+        "swiftui-liquid-glass",
+        "swiftui-performance",
+        "swiftui-uikit-interop",
+        "swiftui-webkit",
+        "swift-language",
+        "swift-concurrency",
+        "swift-architecture",
+        "swift-api-design-guidelines",
+        "swift-codable",
+        "swift-formatstyle",
+        "swift-charts",
+        "swift-testing",
+        "swiftlint",
+        "debugging-instruments",
+        "ios-simulator",
+        "swiftdata",
+        "core-data",
+        "cloudkit",
+        "app-intents",
+        "widgetkit",
+        "activitykit",
+        "alarmkit",
+        "app-clips",
+        "background-processing",
+        "push-notifications",
+        "tipkit",
+        "relevancekit",
+        "appmigrationkit",
+        "browserenginekit",
+        "carplay",
+        "focus-engine",
+        "avkit",
+        "musickit",
+        "shareplay-activities",
+        "speech-recognition",
+        "callkit",
+        "audioaccessorykit",
+        "photokit",
+        "pdfkit",
+        "pencilkit",
+        "paperkit",
+        "realitykit",
+        "scenekit",
+        "spritekit",
+        "gamekit",
+        "tabletopkit",
+        "apple-on-device-ai",
+        "coreml",
+        "natural-language",
+        "vision-framework",
+        "authentication",
+        "swift-security",
+        "ios-security",
+        "cryptokit",
+        "cryptotokenkit",
+        "device-integrity",
+        "permissionkit",
+        "ios-accessibility",
+        "ios-localization",
+        "ios-networking",
+        "storekit",
+        "passkit",
+        "financekit",
+        "adattributionkit",
+        "app-store-review",
+        "app-store-optimization",
+        "core-bluetooth",
+        "core-motion",
+        "core-nfc",
+        "accessorysetupkit",
+        "dockkit",
+        "healthkit",
+        "homekit",
+        "mapkit",
+        "weatherkit",
+        "eventkit",
+        "contacts-framework",
+        "sensorkit",
+        "energykit",
+        "metrickit",
+        "metrickit-diagnostics"
+      ]
+    },
+    "ui-ux-pro-max-skill": {
+      "upstream": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "install": "ui-ux-pro-max@ui-ux-pro-max-skill",
+      "license": "MIT",
+      "skills": [
+        "ui-ux-pro-max"
+      ]
+    },
+    "claude-plugins-official": {
+      "upstream": "anthropics/claude-plugins-official",
+      "install": "frontend-design@claude-plugins-official",
+      "license": "Apache-2.0",
+      "skills": [
+        "frontend-design"
+      ]
+    },
+    "killer-ui": {
+      "upstream": "BigSiggis/Killer-UI",
+      "install": null,
+      "license": "none published",
+      "note": "The upstream repository has no license file, so it is not repackaged here.",
+      "skills": [
+        "killer-ui"
+      ]
+    },
+    "app-store-screenshots": {
+      "upstream": "ParthJadhav/app-store-screenshots",
+      "install": null,
+      "license": "MIT",
+      "note": "Upstream is not a plugin marketplace.",
+      "skills": [
+        "app-store-screenshots"
+      ]
+    }
+  }
+}

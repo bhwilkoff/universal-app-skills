@@ -1,0 +1,108 @@
+{
+  "name": "universal-app-skills",
+  "owner": {
+    "name": "Ben Wilkoff",
+    "url": "https://learningischange.com"
+  },
+  "description": "Ben Wilkoff's skills from the Universal App Template, the lessons from shipping real apps, packaged as Claude plugins.",
+  "plugins": [
+    {
+      "name": "app-method",
+      "source": "./plugins/app-method",
+      "description": "The method behind every feature: the four human-shaped questions, the order of a change, decision logs, design docs that bind, the four states of every list, density, native controls first, a look drawn from the app's own why, and an AI review that never grades.",
+      "category": "development",
+      "keywords": [
+        "method",
+        "design",
+        "learning",
+        "human-shaped",
+        "decisions"
+      ]
+    },
+    {
+      "name": "app-platforms",
+      "source": "./plugins/app-platforms",
+      "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, and streaming from hosts you do not control.",
+      "category": "development",
+      "keywords": [
+        "web",
+        "ios",
+        "macos",
+        "android",
+        "windows",
+        "parity",
+        "multiplatform"
+      ]
+    },
+    {
+      "name": "app-tv",
+      "source": "./plugins/app-tv",
+      "description": "The living room: Apple TV focus and ten-foot type, Google TV and Fire TV, Samsung and LG web apps, Roku in BrightScript, and the detail screens that came out the same on every television.",
+      "category": "development",
+      "keywords": [
+        "tvos",
+        "android-tv",
+        "fire-tv",
+        "roku",
+        "tizen",
+        "webos",
+        "ten-foot"
+      ]
+    },
+    {
+      "name": "app-data",
+      "source": "./plugins/app-data",
+      "description": "Data and catalogs: build the data once and let every app read it, stable IDs, images on a CDN, pictures and catalogs you did not make, archive.org, feeds ranked by values, honest prices, trading without touching money, and apps that hold people's financial data.",
+      "category": "development",
+      "keywords": [
+        "data",
+        "catalog",
+        "images",
+        "sync",
+        "backend",
+        "finance"
+      ]
+    },
+    {
+      "name": "app-shipping",
+      "source": "./plugins/app-shipping",
+      "description": "Seeing it work and keeping it running: real devices and shared benches, every store's submission from the command line, a reviewer's demo video, CI that never cries wolf, a daily pulse page, store metrics, timed loops, secrets with no bookkeeping, and ending an app well.",
+      "category": "development",
+      "keywords": [
+        "testing",
+        "app-store",
+        "google-play",
+        "ci",
+        "release",
+        "metrics"
+      ]
+    },
+    {
+      "name": "app-learning",
+      "source": "./plugins/app-learning",
+      "description": "Learning platforms: leaning on GitHub and Google instead of running servers, shared canvases, Google Meet add-ons, live class sessions, and letting a person's own Claude read their data through a connector.",
+      "category": "development",
+      "keywords": [
+        "learning",
+        "cohorts",
+        "google-meet",
+        "mcp",
+        "connector",
+        "whiteboard"
+      ]
+    },
+    {
+      "name": "app-social",
+      "source": "./plugins/app-social",
+      "description": "Social media made by hand: vertical teasers, short videos cut from real footage, posts a person makes and posts themselves, and a privacy review before pictures of people go public.",
+      "category": "development",
+      "keywords": [
+        "social",
+        "video",
+        "reels",
+        "campaign",
+        "privacy"
+      ]
+    }
+  ]
+}

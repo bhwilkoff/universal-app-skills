@@ -1,0 +1,22 @@
+{
+  "name": "app-tv",
+  "version": "1.0.0",
+  "displayName": "App TV",
+  "description": "The living room: Apple TV focus and ten-foot type, Google TV and Fire TV, Samsung and LG web apps, Roku in BrightScript, and the detail screens that came out the same on every television.",
+  "author": {
+    "name": "Ben Wilkoff",
+    "url": "https://learningischange.com"
+  },
+  "homepage": "https://github.com/bhwilkoff/UniversalAppTemplate",
+  "repository": "https://github.com/bhwilkoff/universal-app-skills",
+  "license": "MIT",
+  "keywords": [
+    "tvos",
+    "android-tv",
+    "fire-tv",
+    "roku",
+    "tizen",
+    "webos",
+    "ten-foot"
+  ]
+}
