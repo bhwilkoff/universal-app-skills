@@ -1,8 +1,8 @@
 {
   "name": "app-learning",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "App Learning",
-  "description": "Learning platforms: leaning on GitHub and Google instead of running servers, shared canvases, Google Meet add-ons, live class sessions, and letting a person's own Claude read their data through a connector.",
+  "description": "Learning platforms: leaning on GitHub and Google instead of running servers, shared canvases, Google Meet add-ons, Zoom apps, live class sessions, and letting a person's own Claude read their data through a connector.",
   "author": {
     "name": "Ben Wilkoff",
     "url": "https://learningischange.com"
