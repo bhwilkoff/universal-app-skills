@@ -169,7 +169,7 @@
     {
       "name": "app-learning",
       "displayName": "App Learning",
-      "description": "Learning platforms: leaning on GitHub and Google instead of running servers, shared canvases, Google Meet add-ons, live class sessions, and letting a person's own Claude read their data through a connector.",
+      "description": "Learning platforms: leaning on GitHub and Google instead of running servers, shared canvases, Google Meet add-ons, Zoom apps, live class sessions, and letting a person's own Claude read their data through a connector.",
       "keywords": [
         "learning",
         "cohorts",
@@ -182,6 +182,7 @@
         "github-and-google-learning-infrastructure",
         "shared-canvas-editing",
         "google-meet-addon",
+        "zoom-apps",
         "live-learning-sessions",
         "claude-connector-mcp"
       ]
