@@ -233,13 +233,29 @@ Reasoning and numbers: `docs/platforms/in-room.md`, "Quiz mode".
 ## The leader's first run
 
 A before-you-start checklist that checks itself (projector connected, phones
-joined, screen awake); pairing a second device below it; End takes two presses
+joined, screen awake); pairing a second device from the launch menu (never on the controls page, which is already the phone); End takes two presses
 because ending erases the room; the end is its own moment (phones: a closing
 line and "Your page from today"; projector: a calm view); a recap with counts
 and no names; the attendee's own page built on the phone with a Revisit
 section, saved by the share sheet, sent nowhere. The reaction pulse is current
 as written in `docs/platforms/in-room.md`: leader-gated, count-only, never a
 score.
+
+### The controls are a path, not a toolbox
+
+The leader's controls: a header that names the step in plain words; one filled
+button in the bottom bar naming the exact move with a second line for what
+comes next or the count; a Now card showing what the projector and phones show,
+with at most three actions; optional tools on their own tab, every field
+labeled, steppers not bare numbers; the checklist first, Recap and End as a
+final Wrap up step, End on two presses. Show the code: a host-only control that
+covers the projector with the join QR and four-character code, put away by
+Next, saved with the room so a sleeping server keeps it, never shown on phones.
+Pairing a second phone and the join code live in the launching page's menu.
+The launch icon only opens a menu; a pop-up opened second in one click is
+blocked, so never open two windows from one press. A label must be true the
+first time it is read ("Ask again" only after an answer). Detail:
+`docs/platforms/in-room.md`, "The controls are a path"; Decision 060.
 
 ## Name the launch "Live presentation"
 
