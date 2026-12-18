@@ -26,9 +26,10 @@ Each skill below can be called as `/app-method:<skill>`, and Claude also reaches
 - `3d-feature-debug-loop`: Use when iterating on a complex visual / 3D feature where user feedback keeps surfacing the same kind of bug after several "fix" attempts.
 - `third-party-revocation-resilience`: Use when the app depends on a third party's data, images, or API (a price guide, a metadata provider, a scraping target, a partner feed)
 - `third-party-ip-monetization`: Use BEFORE building an app on IP or content you don't own (secure permission first; the licensing conversation is milestone one), and when planning to monetize an app built around IP or content you don't own
+- `app-fleet-stewardship`: Use when one owner has several apps made from this template and wants them kept current and worked on from one place.
 
 ## Where these came from
 
 Every skill here is copied as written from `.claude/skills/` in [UniversalAppTemplate](https://github.com/bhwilkoff/UniversalAppTemplate).
 
-A few of them point at scripts in that template's `tools/` folder, so those steps only run in a project built from the template: `mobile-first-density-design`, `make-it-look-like-itself`. The rest of each skill, the reasoning and the patterns, works anywhere.
+A few of them point at scripts in that template's `tools/` folder, so those steps only run in a project built from the template: `mobile-first-density-design`, `make-it-look-like-itself`, `app-fleet-stewardship`. The rest of each skill, the reasoning and the patterns, works anywhere.

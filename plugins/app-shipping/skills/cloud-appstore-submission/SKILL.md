@@ -21,7 +21,7 @@ A locally built archive from a **beta macOS or beta Xcode** is rejected AFTER up
 - **ITMS-90301**: "not accepting apps built with this version of the OS."
 - **ITMS-90111** (recurring): the Xcode/SDK is below the current App Store floor. A build number ending in a lowercase letter (`27A5194q`) is a beta.
 
-**TestFlight still accepts beta builds**, so testing is never blocked; only App Review is. Build on a GitHub runner with a released macOS + GA Xcode (free for public repos):
+**TestFlight still accepts beta builds**, so testing is never blocked; only App Review is. Build on a GitHub runner with a released macOS + GA Xcode (free for public repos) or in Xcode Cloud, whose runners also carry a released macOS and Xcode (a `ci_scripts/ci_post_clone.sh` is the hook). A GA Xcode alone does not clear ITMS-90301, because Apple checks the OS the build machine ran, so rebuilding on the beta box cannot fix it. Name the GitHub runner by the released macOS version (`macos-26` in 2026, as the worked example's workflow did), not by a beta. GitHub-hosted runners are free for public repos:
 
 ```
 # bump AppVersion.xcconfig (BOTH numbers) and PUSH first; the runner builds the committed tree
@@ -37,7 +37,7 @@ Upload is not shipping, and finishing the job is not the owner's job. Never tell
 1. Select a released Xcode (skips betas).
 2. **Write `Secrets.xcconfig`** from repo secrets when `XCCONFIG_SECRETS` is set; **fail if any listed secret is empty**. Otherwise a missing key resolves to the literal `$(KEY)` and every cloud build silently ships without the feature. Prints lengths, never values.
 3. Import the `.p12`s into a temp keychain (`set-key-partition-list`, or codesign hangs).
-4. Install the ASC key + `tools/asc-credentials.env`.
+4. Install the ASC key + `tools/asc-credentials.env`. On the runner a temp file is fine; on a Mac the key lives in the login Keychain, so use `tools/with_asc.sh` (`secrets-without-bookkeeping`) and never keep a file in `~/.appstoreconnect`.
 5. **Prune** throwaway dev certs: `asc_prune_certs.py --apply --keep 2` (`continue-on-error`).
 6. **Refuse a duplicate build number**: `asc_build_exists.py <ver> <build>` exits 1 in seconds instead of after a 30-minute archive (usual cause: dispatched beside a rejected push). Exits 0 when Apple is unreachable.
 7. **Floors have not drifted**: `test_ios_floor.py`, `test_tvos_floor.py` (Rule 7).
@@ -53,7 +53,7 @@ Repo variables: `APP_BUNDLE` (else `app_config.APPLE_BUNDLE_ID`), `APP_STORE_PLA
 
 ## Rule 3: Manual .p12 signing (cloud/automatic signing fails for a team ASC API key)
 
-Cloud-managed signing fails for a team-scoped ASC API key ("Cloud signing permission error"), but the same key can create certs and profiles over REST. So export is MANUAL: `asc_certs.py` (Apple Distribution + Mac Installer certs) + `asc_profiles.py` (a profile per embedded bundle id; registers a new App ID) + a manual `ExportOptions.plist`. On CI, the `.p12`s from secrets go into a temp keychain and `ASC_DIST_CERT_ID` pins the cert. Don't "simplify" to automatic.
+Use a team-scoped ASC API key; an individual key answers 401 on these endpoints. Cloud-managed signing fails for a team-scoped ASC API key ("Cloud signing permission error"), but the same key can create certs and profiles over REST. So export is MANUAL: `asc_certs.py` (Apple Distribution + Mac Installer certs) + `asc_profiles.py` (a profile per embedded bundle id; registers a new App ID) + a manual `ExportOptions.plist`. On CI, the `.p12`s from secrets go into a temp keychain and `ASC_DIST_CERT_ID` pins the cert. Don't "simplify" to automatic.
 
 ## Rule 4: The CI secret set
 
