@@ -43,7 +43,8 @@
         "two-agent-handoff",
         "3d-feature-debug-loop",
         "third-party-revocation-resilience",
-        "third-party-ip-monetization"
+        "third-party-ip-monetization",
+        "app-fleet-stewardship"
       ]
     },
     {
