@@ -3,7 +3,8 @@
 # the template cannot start this workflow without a token nobody has made; a run
 # with nothing new ends at "No skill changed" in under a minute (public repo, free).
 # Green means it checked; the summary says whether anything changed.
-# Red means broken: a skill named in groups.json is gone from the template,
+# Red means broken: a template plugin's tests fail (nothing from that commit is
+# published), a skill named in groups.json is gone from the template,
 # or a manifest no longer parses. A new skill that still needs a plugin is
 # not broken; it opens (or updates) one issue instead.
 name: Sync skills from the template

@@ -17,6 +17,7 @@ Run it again whenever the template's skills change, then commit.
 import hashlib
 import json
 import re
+import subprocess
 import shutil
 import sys
 from pathlib import Path
@@ -155,6 +156,18 @@ def plugin_readme(plugin: dict, market: str, skills_dir: Path,
     return "\n".join(out) + "\n"
 
 
+def plugin_tests_pass(folder: Path) -> bool:
+    """A template plugin ships hooks to every machine, so its own tests have to pass.
+    No tests found counts as a failure."""
+    r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=folder,
+                       capture_output=True, text=True)
+    ran = re.search(r"^Ran (\d+) tests?", r.stderr, re.M)
+    if r.returncode == 0 and ran and int(ran[1]):
+        return True
+    print(r.stderr[-4000:])
+    return False
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -166,6 +179,11 @@ def main() -> int:
         return 1
 
     groups = json.loads((ROOT / "groups.json").read_text())
+    for plugin in groups.get("template_plugins", []):     # before anything is written
+        src = template / plugin["folder"]
+        if (src / ".claude-plugin" / "plugin.json").is_file() and not plugin_tests_pass(src):
+            print(f"The tests of {plugin['folder']} fail, so nothing from this template commit is published.")
+            return 1
     defaults = groups["plugin_defaults"]
     entries = []
     missing = []
