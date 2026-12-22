@@ -107,7 +107,7 @@
     {
       "name": "fleet",
       "source": "./plugins/fleet",
-      "description": "What must happen the same way in every repository: the session brief, fixed-model agents, and the model and device guards.",
+      "description": "What must happen the same way in every repository: the session brief, fixed-model agents, and the model, device, commit, and ship guards.",
       "category": "development"
     }
   ]
