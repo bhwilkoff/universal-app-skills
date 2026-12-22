@@ -17,6 +17,12 @@
     "license": "MIT",
     "category": "development"
   },
+  "template_plugins": [
+    {
+      "name": "fleet",
+      "folder": "fleet-plugin"
+    }
+  ],
   "plugins": [
     {
       "name": "app-method",
