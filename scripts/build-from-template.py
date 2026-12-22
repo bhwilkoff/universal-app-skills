@@ -4,7 +4,9 @@
 Usage (from the root of this repo):
     python3 scripts/build-from-template.py ../UniversalAppTemplate
 
-It reads groups.json, copies each listed skill folder from
+It reads groups.json, copies each folder listed under template_plugins (a whole
+plugin kept in the template, such as fleet-plugin/: everything but its tests),
+copies each listed skill folder from
 <template>/.claude/skills/<name>/ into plugins/<plugin>/skills/<name>/
 exactly as it is (file modes kept), and rewrites every plugin.json and
 .claude-plugin/marketplace.json. Skills are never edited by this script.
@@ -15,6 +17,7 @@ Run it again whenever the template's skills change, then commit.
 import hashlib
 import json
 import re
+import subprocess
 import shutil
 import sys
 from pathlib import Path
@@ -43,6 +46,49 @@ def next_version(old_manifest: Path, changed: bool) -> str:
         return old
     major, minor, patch = (int(x) for x in old.split("."))
     return f"{major}.{minor}.{patch + 1}"
+
+
+def content_hash(folder: Path) -> str:
+    """tree_hash of a plugin, not counting the version in its manifest."""
+    h = hashlib.sha256()
+    for f in sorted(folder.rglob("*")) if folder.is_dir() else []:
+        if not f.is_file() or "__pycache__" in f.parts:
+            continue
+        data = f.read_bytes()
+        if f.name == "plugin.json" and f.parent.name == ".claude-plugin":
+            manifest = json.loads(data)
+            manifest.pop("version", None)
+            data = json.dumps(manifest, sort_keys=True).encode()
+        h.update(str(f.relative_to(folder)).encode())
+        h.update(oct(f.stat().st_mode & 0o111).encode())
+        h.update(data)
+    return h.hexdigest()
+
+
+def copy_template_plugin(source: Path, pdir: Path, license_text: str) -> dict:
+    """Copy a whole plugin from the template. Its published version goes up by one
+    patch number only when its content changed. Returns the manifest."""
+    old_version = None
+    old_manifest = pdir / ".claude-plugin" / "plugin.json"
+    if old_manifest.is_file():
+        old_version = json.loads(old_manifest.read_text()).get("version")
+    before = content_hash(pdir)
+    if pdir.exists():
+        shutil.rmtree(pdir)
+    shutil.copytree(source, pdir, symlinks=False,
+                    ignore=shutil.ignore_patterns("tests", "__pycache__", ".DS_Store"))
+    (pdir / "LICENSE").write_text(license_text)
+    manifest_path = pdir / ".claude-plugin" / "plugin.json"
+    manifest = json.loads(manifest_path.read_text())
+    if old_version is None:
+        manifest["version"] = manifest.get("version", "1.0.0")
+    elif content_hash(pdir) == before:
+        manifest["version"] = old_version
+    else:
+        major, minor, patch = (int(x) for x in old_version.split("."))
+        manifest["version"] = f"{major}.{minor}.{patch + 1}"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    return manifest
 
 
 def summary(skill_md: Path) -> str:
@@ -110,6 +156,18 @@ def plugin_readme(plugin: dict, market: str, skills_dir: Path,
     return "\n".join(out) + "\n"
 
 
+def plugin_tests_pass(folder: Path) -> bool:
+    """A template plugin ships hooks to every machine, so its own tests have to pass.
+    No tests found counts as a failure."""
+    r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=folder,
+                       capture_output=True, text=True)
+    ran = re.search(r"^Ran (\d+) tests?", r.stderr, re.M)
+    if r.returncode == 0 and ran and int(ran[1]):
+        return True
+    print(r.stderr[-4000:])
+    return False
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -121,6 +179,11 @@ def main() -> int:
         return 1
 
     groups = json.loads((ROOT / "groups.json").read_text())
+    for plugin in groups.get("template_plugins", []):     # before anything is written
+        src = template / plugin["folder"]
+        if (src / ".claude-plugin" / "plugin.json").is_file() and not plugin_tests_pass(src):
+            print(f"The tests of {plugin['folder']} fail, so nothing from this template commit is published.")
+            return 1
     defaults = groups["plugin_defaults"]
     entries = []
     missing = []
@@ -167,6 +230,24 @@ def main() -> int:
             "keywords": plugin["keywords"],
         })
 
+    for plugin in groups.get("template_plugins", []):
+        src = template / plugin["folder"]
+        pdir = ROOT / "plugins" / plugin["name"]
+        if (src / ".claude-plugin" / "plugin.json").is_file():
+            manifest = copy_template_plugin(src, pdir, (ROOT / "LICENSE").read_text())
+        elif (pdir / ".claude-plugin" / "plugin.json").is_file():
+            missing.append(plugin["folder"])          # published once, now gone
+            manifest = json.loads((pdir / ".claude-plugin" / "plugin.json").read_text())
+        else:
+            print(f"{plugin['folder']} is not in the template yet; {plugin['name']} is skipped.")
+            continue
+        entries.append({
+            "name": plugin["name"],
+            "source": f"./plugins/{plugin['name']}",
+            "description": manifest["description"],
+            "category": defaults["category"],
+        })
+
     market = groups["marketplace"]
     marketplace = {
         "name": market["name"],
@@ -179,7 +260,8 @@ def main() -> int:
         json.dumps(marketplace, indent=2) + "\n")
 
     total = sum(len(p["skills"]) for p in groups["plugins"])
-    print(f"Copied {total - len(missing)} of {total} skills into "
+    lost = [m for m in missing if "/" in m]
+    print(f"Copied {total - len(lost)} of {total} skills into "
           f"{len(groups['plugins'])} plugins.")
     placed = {n for p in groups["plugins"] for n in p["skills"]}
     placed |= {n for v in groups.get("not_packaged", {}).values()

@@ -36,6 +36,10 @@ claude plugin marketplace update universal-app-skills && claude plugin update ap
 
 In claude.ai or the desktop app, open Customize, then Plugins, then Add, then Add marketplace, and add `bhwilkoff/universal-app-skills` from a repository. Plugins added there follow your account into Chat, Cowork and Claude Code.
 
+## The fleet plugin
+
+`fleet` holds no skills. It holds what has to happen the same way in every repository on a machine: a brief when a session starts, fixed-model agents, and two guards (every agent launch names a model; devices are leased before they are touched). Its source is `fleet-plugin/` in the template, and it is copied here as written.
+
 ## The skills I did not write
 
 The template also carries skills from other folks: the Apple framework skills from swift-ios-skills, ui-ux-pro-max, frontend-design, Killer-UI and app-store-screenshots. They are not repackaged here. Their makers publish them, and installing from the source keeps you current and keeps their licenses with their work. `groups.json` lists each one and where it lives.
@@ -60,7 +64,7 @@ The template is still where I write and fix skills. This repo is built from it, 
 python3 scripts/build-from-template.py ../UniversalAppTemplate
 ```
 
-A GitHub Action (`.github/workflows/sync-from-template.yml`) runs this once a day (13:23 UTC) and whenever you start it by hand from the Actions tab, commits any change, and bumps the version of each plugin whose skills changed. So the way to iterate on a skill is to change it in the template (or upstream it there from an app repo); it reaches the plugins by the next day, or at once if you start the Action. An edit made here by hand is overwritten by the next sync. A new skill in the template opens an issue here asking which plugin it belongs to.
+A GitHub Action (`.github/workflows/sync-from-template.yml`) runs this every 15 minutes and whenever you start it by hand from the Actions tab, commits any change, and bumps the version of each plugin whose skills changed. So the way to iterate on a skill is to change it in the template (or upstream it there from an app repo); it reaches the plugins within minutes, or at once if you start the Action. An edit made here by hand is overwritten by the next sync. A new skill in the template opens an issue here asking which plugin it belongs to.
 
 A plugin's version goes up only when one of its skills changed, which is what tells Claude Code and claude.ai there is something new. A new skill in the template needs a line in `groups.json` before the script will pick it up.
 
