@@ -12,12 +12,12 @@ Each skill below can be called as `/app-tv:<skill>`, and Claude also reaches for
 
 ## Skills
 
-- `tvos-platform-patterns`: Use before any tvOS UI / focus / layout / animation / image-pipeline / persistence work.
-- `smart-tv-platform-expansion`: Take an existing app to the living room
-- `androidtv-compose-focus`: REFERENCE IMPLEMENTATION (Archive Watch) behind the generic `smart-tv-platform-expansion` skill
-- `smarttv-web-app`: REFERENCE IMPLEMENTATION (Archive Watch) behind the generic `smart-tv-platform-expansion` skill
-- `roku-brightscript-app`: Build a real Roku channel in BrightScript + SceneGraph and drive it autonomously over the network.
-- `ten-foot-detail-design`: The reusable design of a Detail/hero page and its neighbours (Series, Search) on a ten-foot TV screen, distilled from building the same patterns twice
+- `tvos-platform-patterns`: Use before any tvOS UI, focus, layout, animation, image or persistence work.
+- `smart-tv-platform-expansion`: Use when taking an existing app to the living room on any TV platform.
+- `androidtv-compose-focus`: Use after smart-tv-platform-expansion when changing any Android TV, Google TV or Fire TV screen, focus, manifest or playback path.
+- `smarttv-web-app`: Use after smart-tv-platform-expansion when changing a web-TV build for LG webOS, Samsung Tizen or VIDAA.
+- `roku-brightscript-app`: Use when building or debugging a Roku channel in BrightScript and SceneGraph.
+- `ten-foot-detail-design`: Use when designing a Detail, Series or Search screen for a TV.
 
 ## Where these came from
 

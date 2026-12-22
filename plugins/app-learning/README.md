@@ -12,13 +12,13 @@ Each skill below can be called as `/app-learning:<skill>`, and Claude also reach
 
 ## Skills
 
-- `github-and-google-learning-infrastructure`: Use when a learning platform (or any free community app) leans on GitHub and Google for identity, storage, notifications, and scheduling instead of running its own: GitHub sign-in through a GitHub App, an...
-- `shared-canvas-editing`: Use when many people edit one canvas, board, or document of elements at the same time (an Excalidraw whiteboard, sticky notes, votes, a shared diagram) on a broadcast channel plus a saved copy.
-- `google-meet-addon`: Use when building, testing, or debugging a Google Meet add-on (Meet Add-ons SDK: side panel + main stage, activities, frame-to-frame messages) or any web app meant to run inside Meet.
-- `zoom-apps`: Use when building, testing, or shipping a Zoom App (the Zoom Apps SDK: an embedded web page in a meeting's right panel, Collaborate, Guest Mode) or any web app meant to run inside a Zoom meeting, including the Zoom...
-- `in-room-presenting`: Use when building, testing, or running a presentation, class, or workshop in a physical room where the audience uses their own phones (a projector page, phones joined by QR and a short code, a leader device), or when...
-- `live-learning-sessions`: Use when building or running live class sessions on a shared backend (cohorts, workshops, a classroom in a video call): a run of show everyone follows, questions answered live, guests who join by link, breakout...
-- `claude-connector-mcp`: Use when an app should let a person's own Claude (claude.ai, Claude Duet, Cowork, Claude Code, Claude mobile) read their data in the app through a remote MCP server, and when preparing that server for Anthropic's...
+- `github-and-google-learning-infrastructure`: Use when a free or learning app leans on GitHub and Google for sign-in, storage, notices or scheduling.
+- `shared-canvas-editing`: Use when many people edit one canvas, whiteboard or board at once.
+- `google-meet-addon`: Use when building or debugging a Google Meet add-on or a web app that runs inside Meet.
+- `zoom-apps`: Use when building, testing or shipping a Zoom App or any web app that runs inside a Zoom meeting.
+- `in-room-presenting`: Use when building or running a presentation or workshop where the room joins on phones, or any touch audience page.
+- `live-learning-sessions`: Use when building or running live class sessions on a shared backend, or writing their content.
+- `claude-connector-mcp`: Use when a person's own Claude should read their app data through a remote MCP server, or for directory review.
 
 ## Where these came from
 

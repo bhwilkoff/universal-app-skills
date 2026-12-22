@@ -12,24 +12,24 @@ Each skill below can be called as `/app-platforms:<skill>`, and Claude also reac
 
 ## Skills
 
-- `web-platform-patterns`: Use before any web (vanilla HTML/CSS/JS, no build step, static hosting) UI / routing / data / offline / image work.
-- `ios-production-gotchas`: Use FIRST when building or debugging iOS/iPadOS SwiftUI features and a symptom matches: the production lessons from four shipped App Store apps that no framework skill covers.
-- `ios-share-extension`: Use when adding an iOS Share Extension (share-sheet target) to an app
-- `macos-platform-patterns`: Use before any macOS app shell / player / hero / browse / window / document / image work.
-- `macos-native-app-shell`: REFERENCE IMPLEMENTATION (Archive Watch) behind the generic `macos-platform-patterns` skill
-- `android-production-gotchas`: Use FIRST when building or debugging the Android (Kotlin + Compose + M3) app: production lessons from shipping Compose apps to Google Play that the framework docs don't carry.
-- `windows-production-gotchas`: Use when building or debugging the Windows (Avalonia + FluentAvalonia + .NET) app
-- `multiplatform-expansion-method`: Use when planning to add a platform to an existing app (iOS app going to web/Android/tvOS, etc.), sequencing a multi-platform buildout, or scoping how much of an existing codebase a new platform can reuse.
-- `cross-platform-parity-discipline`: Use when shipping ANY user-facing feature in a multi-platform repo, when asked to check parity or audit features, or before a launch wave on any platform.
-- `cross-platform-determinism`: Use whenever a value must come out IDENTICAL on every platform
-- `cross-platform-multiplayer`: Use when building any real-time multiplayer that must span native (iOS/macOS/tvOS/Android) AND the web
-- `camera-recognition-pipeline`: Use when building or debugging any feature that identifies physical objects with a live camera
-- `realitykit-3d-card-rendering`: Use when building or debugging 3D card-rendering features in iOS RealityKit / RealityFoundation
-- `3d-feature-sim-validation`: Use when iterating on 3D / RealityKit / video-render features where you cannot directly see the on-device output.
-- `live-capture-and-broadcast`: Use when an app captures a camera, microphone, another app's audio, or a window, mixes it with media it plays, or publishes live (RTMP/RTMPS to YouTube or Twitch, or records several sources to a file).
-- `resilient-media-streaming`: Use when streaming video/audio from hosts you don't control (archives, CDNs with idle-connection resets, redirect-heavy origins), when playback "stalls every minute or two" despite good bandwidth, or when porting...
-- `shareplay-production-lessons`: Use with shareplay-activities whenever you build, debug, or verify SharePlay (Group Activities) in a shipped tvOS, iOS, or macOS app, especially coordinated playback.
-- `installed-app-oauth`: Use when an installed app (iOS, iPadOS, macOS, tvOS, Android, or a TV) signs a person in to a third-party provider such as Google, YouTube, or Twitch, or when a sign-in button, token refresh, or redirect breaks.
+- `web-platform-patterns`: Use before any vanilla web UI, routing, data, offline or image work.
+- `ios-production-gotchas`: Use first when an iOS/iPadOS SwiftUI feature is being built or misbehaves.
+- `ios-share-extension`: Use when adding an iOS Share Extension that takes content from other apps.
+- `macos-platform-patterns`: Use before any macOS shell, player, hero, browse, window, document or image work.
+- `macos-native-app-shell`: Use after macos-platform-patterns when you need its worked example, Archive Watch's native Mac app.
+- `android-production-gotchas`: Use first when building or debugging an Android app in Kotlin, Compose and Material 3.
+- `windows-production-gotchas`: Use when building or debugging the Windows app (Avalonia, FluentAvalonia, .NET), even from a Mac.
+- `multiplatform-expansion-method`: Use when planning to add a platform to an existing app or to set platform floors.
+- `cross-platform-parity-discipline`: Use when shipping any user-facing feature in a multi-platform repo, or auditing parity.
+- `cross-platform-determinism`: Use when a value must come out identical on every platform.
+- `cross-platform-multiplayer`: Use when building real-time multiplayer across native and web, on the LAN or online.
+- `camera-recognition-pipeline`: Use when a live camera must identify physical objects such as cards, labels, tickets, books or receipts.
+- `realitykit-3d-card-rendering`: Use when building or debugging 3D card rendering in iOS RealityKit.
+- `3d-feature-sim-validation`: Use when 3D or video rendering work can't be seen on the device as you iterate, so render it offline first.
+- `live-capture-and-broadcast`: Use when an app captures camera, mic, app audio or a window, mixes it, streams it live or records it.
+- `resilient-media-streaming`: Use when streaming video or audio from hosts you don't control, or playback keeps stalling.
+- `shareplay-production-lessons`: Use with shareplay-activities when building, debugging or verifying SharePlay in a shipped app.
+- `installed-app-oauth`: Use when an installed or TV app signs someone in to Google, YouTube, Twitch or similar, or sign-in breaks.
 
 ## Where these came from
 

@@ -12,10 +12,10 @@ Each skill below can be called as `/app-social:<skill>`, and Claude also reaches
 
 ## Skills
 
-- `social-video-teaser-craft`: Use when building an automated social-media programme that posts VIDEO
-- `short-video-editing`: Use when cutting a short vertical video (a Reel, Short, TikTok or story) by hand from real footage with ffmpeg and Pillow, such as a montage of old footage under building text, a supercut of film clips, a narrated...
-- `social-post-craft`: Use when making social posts that a person will post by hand (feed images, carousels, Stories, Reels captions) for a campaign, a launch, an app or a cause, or when writing the posting plan a busy volunteer works from.
-- `media-privacy-review`: Use before publishing any photo or video with people, homes, handwriting or documents in it, whether that's a social post, a Reel, a public media archive, a repository made public, or a template that carries an...
+- `social-video-teaser-craft`: Use when automating social posting of vertical video teasers, or shaping captions per platform.
+- `short-video-editing`: Use when hand-cutting a short vertical video from real footage with ffmpeg and Pillow.
+- `social-post-craft`: Use when making social posts a person will publish by hand, or a posting plan for a volunteer.
+- `media-privacy-review`: Use before publishing any photo or video showing people, homes, handwriting or documents.
 
 ## Where these came from
 

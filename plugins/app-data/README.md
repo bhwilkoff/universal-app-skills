@@ -12,25 +12,25 @@ Each skill below can be called as `/app-data:<skill>`, and Claude also reaches f
 
 ## Skills
 
-- `shared-data-plane-contract`: Use when multiple clients consume the same content/data (a catalog, feed, corpus, or library), when designing how published data reaches the apps, when a browser client needs the shared data (CORS/Range realities),...
-- `web-catalog-data-layer`: Use when touching the web viewer's data access (/watch/), adding a web feature that needs catalog data, or considering SQLite-over-HTTP for the browser.
-- `web-content-extraction`: Use when an app needs to fetch and render THIRD-PARTY page content the app doesn't control
-- `canonical-entity-identity`: Use when a catalog/corpus needs stable per-entity identifiers, when designing or evolving a composite ID formula, when two records collide on the current ID, when migrating IDs across bundles + databases, or when an...
-- `per-ecosystem-sync-islands`: Use when adding sync of user state (favorites, progress, playlists, preferences) across devices, when adding sign-in, or when tempted to stand up a sync backend.
-- `zero-cost-hosted-backend`: Use when an app needs SHARED user data
-- `image-cdn-discipline`: Use when an app serves a large image catalog (hundreds to tens of thousands of images), when choosing where image bytes live, when grids scroll slowly or detail views load blurry art, or when standing up or migrating...
-- `artwork-presentation-design`: Use when designing how images of MIXED, unknown, or uncontrolled aspect ratios appear in one slot (a page header, a hero band, Now Playing art, a detail figure, a tile, an avatar), on any platform.
-- `uniform-imagery-design`: Use when images you did not make (archival photographs, halftone scans, cartoons, title cards, lobby cards, plaques, group photos, user uploads) must read as ONE set in a repeated slot (a face wall, a show tile, a...
-- `content-corpus-derivation`: Use when the app ships a CORPUS derived from a messy external source
-- `wikipedia-fact-extraction`: Use when an app turns Wikipedia or Wikidata into checked facts, cards, or questions at build time.
-- `evidence-gated-catalog-curation`: Use when an app serves a catalog it did not author (public-domain media, an archive, user uploads, third-party metadata) and must decide what to show, hide, recommend, or say about each item.
-- `catalog-experience-design`: Use when designing how a LARGE, UNEVENLY DESCRIBED catalog (tens of thousands of items you did not author, most of them sparse) is found, listened to or watched, made from, and shared, on any platform.
-- `internet-archive-source`: Use when an app or pipeline reads archive.org (the Internet Archive): enumerating collections, fetching item metadata, picking a playable file, streaming audio or video, harvesting reviews/views/lists, or building a...
-- `values-based-feed-ranking`: Use when building any algorithmic content surface
-- `provenance-honest-market-data`: Use when an app displays prices, valuations, comps, or any market signal (collectibles, resale, tickets, real-estate comps, marketplace data), when the sold-data API you wanted doesn't exist or won't grant access,...
-- `marketplace-adjacent-design`: Use when adding ANY user-to-user trading, selling, matching, or classifieds feature to an app
-- `finance-app-foundations`: Use when building any app that reads or stores people's financial data: Apple FinanceKit (Apple Card, Apple Cash, Savings), bank or card CSV/OFX imports, transactions, balances, budgets.
-- `money-story-design`: Use when designing how people look at, write about, and share their own spending: a ledger, a purchase detail, memos or notes on transactions, budgets, categories, values or tags, monthly reviews, photos attached to...
+- `shared-data-plane-contract`: Use when several clients read the same published data, or its schema or hosting changes.
+- `web-catalog-data-layer`: Use when touching the web viewer's data access (/watch/) or adding a web feature that needs catalog data.
+- `web-content-extraction`: Use when an app fetches and renders third-party pages: reader mode, article extraction or link previews.
+- `canonical-entity-identity`: Use when a catalog needs stable per-item IDs, IDs collide, or IDs must migrate.
+- `per-ecosystem-sync-islands`: Use when syncing a person's favorites, progress, playlists or settings across devices, or adding sign-in.
+- `zero-cost-hosted-backend`: Use when an app needs shared user data: accounts, profiles, shared collections, moderation or social features.
+- `image-cdn-discipline`: Use when an app serves a large image catalog, picks where images live, or grids and details load slowly or blurry.
+- `artwork-presentation-design`: Use when images of mixed or unknown aspect ratios share one slot: header, hero, Now Playing art, tile, avatar.
+- `uniform-imagery-design`: Use when images you didn't make must read as one set in a repeated slot such as a face wall, grid or card.
+- `content-corpus-derivation`: Use when an app ships a corpus derived from a messy external source: facts, cards, questions or entries.
+- `wikipedia-fact-extraction`: Use when turning Wikipedia or Wikidata into checked facts, cards or questions at build time.
+- `evidence-gated-catalog-curation`: Use when deciding what to show, hide, recommend or say about items in a catalog you did not author.
+- `catalog-experience-design`: Use when designing how a large, mostly sparse catalog is browsed, found, played and shared.
+- `internet-archive-source`: Use when an app or pipeline reads archive.org, for metadata, files, streaming or catalog building.
+- `values-based-feed-ranking`: Use when building a feed, discovery tab, for-you ranking or multi-source merge.
+- `provenance-honest-market-data`: Use when an app shows prices, valuations, comps or market signals, or matches listings to its catalog.
+- `marketplace-adjacent-design`: Use before adding any user-to-user trading, selling, matching or classifieds feature.
+- `finance-app-foundations`: Use when building an app that reads or stores people's financial data.
+- `money-story-design`: Use when designing how people view, write about and share their own spending.
 
 ## Where these came from
 

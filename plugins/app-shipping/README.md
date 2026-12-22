@@ -12,21 +12,21 @@ Each skill below can be called as `/app-shipping:<skill>`, and Claude also reach
 
 ## Skills
 
-- `device-observation-harness`: Use when a fix cannot be verified from the app's own logs or a simulator: Apple TV behavior, iPhone/iPad on real hardware, the Mac app's window, D-pad focus on Google TV / Fire TV, Roku channels, web TV on...
-- `autonomous-fleet-testing`: Build, extend or run automation that drives REAL devices (iOS, iPadOS, tvOS, macOS, Android, Google TV, Fire TV, Roku, web TV, Windows, web) and grades the app from the screen rather than its own logs.
-- `concurrent-agent-device-leases`: Use when more than one agent session drives the same physical test devices (two Claude Code sessions in different repos sharing a bench of phones and TVs), or any runner that force-stops apps and resets device state.
-- `store-submission-playbook`: Use when preparing ANY store submission (App Store iOS/iPadOS/tvOS/macOS, Google Play, Amazon Appstore, Roku, Samsung Tizen, Microsoft Store): TestFlight/internal tracks, listings, screenshots, signing, review prep,...
-- `review-demo-video`: Use before recording ANY screencast or demo video that a reviewer or a viewer will judge, such as a Google OAuth verification video, a Google Workspace Marketplace review screencast, an App Store or Play review...
-- `connector-drafted-email-links`: Use whenever an agent writes or edits a Gmail draft through the claude.ai Gmail connector (create_draft, update_draft) and the email holds any link or web address: a reviewer reply, an invitation, a support answer, a...
-- `cloud-appstore-submission`: Use when building, signing, uploading or submitting any Apple App Store build (iOS / iPadOS / tvOS / macOS), especially from a dev Mac running a beta OS.
-- `apple-app-store-cli-submission`: The version / release / review half of an Apple App Store ship, from the CLI, behind the generic `cloud-appstore-submission` skill (consult that first for build, sign, upload).
-- `play-cli-submission`: Use when shipping an Android build (AAB) to Google Play without the Play Console GUI, from CI (play-release.yml builds to internal; promote the SAME versionCode with play_promote.py) or the CLI (submit-play.sh).
-- `product-pulse-dashboard`: Build a daily product-health dashboard that reads every channel a shipped app has
-- `store-metrics-pipelines`: Read downloads, installs, active devices, ratings, reviews and crash clusters out of App Store Connect, Google Play, the Amazon Appstore and Roku, plus Google Search Console and Cloud Monitoring.
-- `ci-fleet-engineering`: Use when adding, editing, or debugging ANY GitHub Actions workflow that mutates shared data, publishes an artifact, reports, or runs on a cron, and when diagnosing CI failures, cancelled runs, lock contention, lost...
-- `autonomous-loop-cadence`: Use when running an autonomous /loop on a multi-platform codebase, or picking one up after compaction.
-- `secrets-without-bookkeeping`: Use when an app needs any key, token, password, certificate or signing identity, when an agent is blocked on a credential, when the owner says they do not want to keep track of keys, or before claiming a CI workflow...
-- `app-sunset-playbook`: Use when shutting an app down, unpublishing it from a store, winding down its backend, or archiving its repository, and when designing a new app so that it CAN end well.
+- `device-observation-harness`: Use when a fix can't be verified from logs or a simulator and needs real hardware or a screen.
+- `autonomous-fleet-testing`: Use when building or running automation that drives real devices and grades the app from the screen.
+- `concurrent-agent-device-leases`: Use when more than one agent session shares physical test devices.
+- `store-submission-playbook`: Use when preparing any store submission: Apple, Google Play, Amazon, Roku, Samsung or Microsoft.
+- `review-demo-video`: Use before recording any screencast or demo video a reviewer or viewer will judge.
+- `connector-drafted-email-links`: Use when writing or editing a Gmail draft through the claude.ai connector that holds any link.
+- `cloud-appstore-submission`: Use when building, signing, uploading or submitting an Apple App Store build, especially from a beta-OS Mac.
+- `apple-app-store-cli-submission`: Use after cloud-appstore-submission to create an App Store version, attach a build, submit or audit from the CLI.
+- `play-cli-submission`: Use when shipping an Android AAB to Google Play from CI or the CLI.
+- `product-pulse-dashboard`: Use when someone wants one place to see how an app is doing, or a Pulse reading is stale or zero.
+- `store-metrics-pipelines`: Use when reading downloads, installs, ratings, reviews or crashes from app stores or Search Console.
+- `ci-fleet-engineering`: Use when adding or debugging a GitHub Actions workflow that changes shared data, publishes, reports or runs on cron.
+- `autonomous-loop-cadence`: Use when running an autonomous /loop, or resuming one after compaction.
+- `secrets-without-bookkeeping`: Use when an app needs a key, token, password, certificate or signing identity, or an agent is blocked on one.
+- `app-sunset-playbook`: Use when shutting down or unpublishing an app, or designing a new one so it can end well.
 
 ## Where these came from
 
