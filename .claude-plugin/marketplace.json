@@ -107,7 +107,7 @@
     {
       "name": "fleet",
       "source": "./plugins/fleet",
-      "description": "What must happen the same way in every repository: the session brief, fixed-model agents, cleanup of what sessions leave running, and the model, device, wait, commit, and ship guards.",
+      "description": "What must happen the same way in every repository: the session brief, fixed-model agents, cleanup of what sessions leave running, and the model, device, wait, commit, merge, and ship guards.",
       "category": "development"
     }
   ]
