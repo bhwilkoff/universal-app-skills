@@ -1,0 +1,27 @@
+# Moves v1, which new copies of the template follow, to the last sync made from the
+# template's own v1 (tools/release_kit.py there decides when that moves).
+name: Release v1
+
+on:
+  schedule: [{ cron: "11 6,18 * * *" }]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-v1
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: bhwilkoff/UniversalAppTemplate
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release_kit.py --skills | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
