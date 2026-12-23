@@ -30,10 +30,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check out the template's skills
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: bhwilkoff/UniversalAppTemplate
           path: template
