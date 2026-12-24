@@ -1070,7 +1070,7 @@ def collect(manifest: dict, gh: GitHub, only: set[str] | None = None, with_drift
         if with_drift:
             tdir = tmp / "template"
             ok = isolated(errors, "template", "drift", lambda: (
-                template_history.append(history_clone(manifest["template"], "main", tdir)), True)[1])
+                template_history.append(history_clone(manifest["template"], manifest.get("template_ref") or "v1", tdir)), True)[1])
             template_dir = tdir if ok else None
             if template_dir and template_history and template_history[0]:
                 sync_template = isolated(errors, "template", "sync manifest", lambda: sync_apps.Template(tdir))
@@ -1191,6 +1191,7 @@ def collect(manifest: dict, gh: GitHub, only: set[str] | None = None, with_drift
             "digest": latest_digest(root, fleet_repo) if fleet_repo else None,
             "accepted": manifest.get("accepted", []), "owner_words": owner_words,
             **({"name": manifest["name"]} if manifest.get("name") else {}),
+            **({"offer_kit": True} if manifest.get("offer_kit") is True else {}),
             "standard_columns": [{"key": k, "name": n} for k, n in standards.COLUMNS],
             "handoff_series": handoffs.load_series(root, errors)}
 
