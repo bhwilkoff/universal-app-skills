@@ -1,6 +1,6 @@
 # App Platforms
 
-One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, streaming from hosts you do not control, SharePlay in production, and OAuth from an installed app.
+One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, web parts with weight and touch, live capture, streaming from hosts you do not control, SharePlay in production, and OAuth from an installed app.
 
 Part of the `universal-app-skills` marketplace. From a terminal:
 
@@ -13,6 +13,7 @@ Each skill below can be called as `/app-platforms:<skill>`, and Claude also reac
 ## Skills
 
 - `web-platform-patterns`: Use before any vanilla web UI, routing, data, offline or image work.
+- `tactile-web-interfaces`: Use before building a web part people grab, throw, stack, or weigh, or one with physics, 3D materials, or impact sound.
 - `ios-production-gotchas`: Use first when an iOS/iPadOS SwiftUI feature is being built or misbehaves.
 - `ios-share-extension`: Use when adding an iOS Share Extension that takes content from other apps.
 - `macos-platform-patterns`: Use before any macOS shell, player, hero, browse, window, document or image work.

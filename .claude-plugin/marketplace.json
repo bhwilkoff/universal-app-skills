@@ -22,7 +22,7 @@
     {
       "name": "app-platforms",
       "source": "./plugins/app-platforms",
-      "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, live capture, streaming from hosts you do not control, SharePlay in production, and OAuth from an installed app.",
+      "description": "One app on every platform: the web, iPhone and iPad, the Mac, Android and Windows, plus parity, values that match everywhere, multiplayer, camera recognition, 3D rendering, web parts with weight and touch, live capture, streaming from hosts you do not control, SharePlay in production, and OAuth from an installed app.",
       "category": "development",
       "keywords": [
         "web",
