@@ -97,12 +97,13 @@ def count_commits(gh: GitHub, repo: str, branch: str, since: dt.datetime) -> tup
 
 # ------------------------------------------------------------------- sources
 
-def src_github(gh: GitHub, entry: dict, t: dt.datetime) -> dict:
+def src_github(gh: GitHub, entry: dict, t: dt.datetime, info: dict) -> dict:
+    """The repository's activity. `info` is GitHub's record of it, already read by collect()."""
     repo, branch = entry["repository"], entry["branch"]
-    info = gh.get(f"/repos/{repo}")
     last = gh.get(f"/repos/{repo}/commits", {"sha": branch, "per_page": 1})
     out = {
-        "private": bool(info.get("private")),
+        "private": False,       # collect() reads nothing from one that is not public
+        "default_branch": info.get("default_branch"),
         "last_commit": None,
     }
     if last:
@@ -1030,6 +1031,12 @@ def latest_digest(root: Path, repo: str) -> dict | None:
     return {"name": names[-1][:-3], "url": f"https://github.com/{repo}/blob/main/digests/{names[-1]}"}
 
 
+# An app nothing was read for: the same shape as one whose every source failed.
+NOT_COLLECTED = {"github": None, "issues": None, "release": None, "workflows": None, "version": None,
+                 "pulse_data": None, "merged": [], "surfaces": None, "live_versions": [], "drift": None,
+                 "sync": None, "next": None, "work": None, "promotion": None}
+
+
 def isolated(errors: list, app_id: str, source: str, fn):
     try:
         return fn()
@@ -1078,7 +1085,16 @@ def collect(manifest: dict, gh: GitHub, only: set[str] | None = None, with_drift
             a = {k: e[k] for k in ("id", "name", "kind", "repository", "branch", "platforms",
                                    "site", "pulse", "stores", "platforms_basis", "active", "local_dir") if k in e}
             a["repository_url"] = f"https://github.com/{e['repository']}"
-            a["github"] = isolated(errors, e["id"], "github", lambda: src_github(gh, e, t))
+            # What is collected is published. A person's own sign-in can read their private repositories,
+            # so nothing more is read until GitHub has said that this one is public.
+            info = isolated(errors, e["id"], "github", lambda: gh.get(f"/repos/{e['repository']}"))
+            if info is None or info.get("private"):
+                if info is not None:
+                    errors.append({"source": "github", "app": e["id"],
+                                   "message": "the repository is not public, so nothing about it is collected"})
+                apps.append({**a, **NOT_COLLECTED, "pathway": pathway.not_read(e)})
+                continue
+            a["github"] = isolated(errors, e["id"], "github", lambda: src_github(gh, e, t, info))
             if e["repository"] not in seen_repos:
                 seen_repos.add(e["repository"])
                 capped: list[int] = []
@@ -1099,7 +1115,10 @@ def collect(manifest: dict, gh: GitHub, only: set[str] | None = None, with_drift
                                                            lambda: src_merged(gh, e["repository"])) or []
                 issues_by_repo[e["repository"]] = isolated(errors, e["id"], "issues",
                                                            lambda: src_issues(gh, e, t))
-            a["issues"] = issues_by_repo.get(e["repository"]) if e["branch"] == "main" else None
+            # Issues and merged pull requests belong to the repository, so they go to the entry on its
+            # default branch (whatever it is called), not to a second app kept on another branch.
+            whole = e["branch"] == (info.get("default_branch") or "main")
+            a["issues"] = issues_by_repo.get(e["repository"]) if whole else None
             a["release"] = isolated(errors, e["id"], "release", lambda: src_release(gh, e))
             a["workflows"] = isolated(errors, e["id"], "workflows", lambda: src_workflows(gh, e))
             a["version"] = isolated(errors, e["id"], "version", lambda: src_version(gh, e))
@@ -1107,7 +1126,7 @@ def collect(manifest: dict, gh: GitHub, only: set[str] | None = None, with_drift
             a["merged"] = [{k: r.get(k) for k in ("number", "title", "merged_at")} | {"url": r.get("html_url")}
                            for r in merged_by_repo.get(e["repository"], [])
                            if r.get("merged_at") and (t - dt.datetime.fromisoformat(r["merged_at"].replace("Z", "+00:00"))).days <= 35
-                           ][:40] if e["branch"] == "main" else []
+                           ][:40] if whole else []
             a["surfaces"] = isolated(errors, e["id"], "public pages", lambda: src_surfaces(e, t))
             a["live_versions"] = live_versions(a["pulse_data"], (a["surfaces"] or {}).get("store"))
             a["drift"] = None

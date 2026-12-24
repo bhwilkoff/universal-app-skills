@@ -31,7 +31,9 @@ TEMPLATE = "bhwilkoff/UniversalAppTemplate"
 # A fleet follows the released kit. The variable is for testing a commit before its release.
 REF = os.environ.get("FLEET_KIT_REF") or "v1"
 PAGE_WARNING = ("The fleet repository and its page are public: your apps' names, what is waiting on you, "
-                "agent work hours, failing checks, pull request titles, and low store reviews.")
+                "agent work hours, failing checks, pull request titles, low store reviews, and your time zone.")
+ON_THIS_MACHINE = ("On this machine: the session brief will read that checkout, and Claude Code gets the "
+                   "core skills ({skills}).")
 CALLER = """name: Collect and publish
 on:
   schedule:
@@ -69,10 +71,10 @@ class Stop(Exception):
     pass
 
 
-def run(args, cwd=None, timeout=120, check=True) -> subprocess.CompletedProcess:
+def run(args, cwd=None, timeout=120, check=True, env=None) -> subprocess.CompletedProcess:
     try:
         r = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout,
-                           env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GH_PROMPT_DISABLED": "1"})
+                           env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GH_PROMPT_DISABLED": "1", **(env or {})})
     except FileNotFoundError:
         raise Stop(f"`{args[0]}` is not installed.") from None
     except subprocess.TimeoutExpired:
@@ -80,6 +82,9 @@ def run(args, cwd=None, timeout=120, check=True) -> subprocess.CompletedProcess:
     if check and r.returncode != 0:
         raise Stop(f"`{' '.join(args[:3])}` failed: {(r.stderr or r.stdout).strip()[-300:]}")
     return r
+
+
+ACCOUNT: dict = {}        # the signed-in GitHub account, as sign_in() read it
 
 
 def sign_in() -> str:
@@ -94,7 +99,17 @@ def sign_in() -> str:
         if missing:
             raise Stop(f"Your `gh` sign-in lacks: {', '.join(sorted(missing))}. Run "
                        f"`gh auth refresh -s {','.join(sorted(missing))}` yourself, then run this again.")
-    return json.loads(body)["login"]
+    ACCOUNT.update(json.loads(body))
+    return ACCOUNT["login"]
+
+
+def author() -> dict:
+    """The first commit is public, so it is made as the GitHub account, with the address GitHub
+    gives every account for this. The machine's own git name and address stay on the machine."""
+    login = ACCOUNT["login"]
+    number = f"{ACCOUNT['id']}+" if ACCOUNT.get("id") else ""
+    email = f"{number}{login}@users.noreply.github.com"
+    return {"GIT_AUTHOR_NAME": login, "GIT_AUTHOR_EMAIL": email, "GIT_COMMITTER_NAME": login, "GIT_COMMITTER_EMAIL": email}
 
 
 def public_repositories(login: str) -> list[dict]:
@@ -104,6 +119,13 @@ def public_repositories(login: str) -> list[dict]:
     return [{"repository": x["nameWithOwner"], "branch": (x.get("defaultBranchRef") or {}).get("name") or "main",
              "description": x.get("description") or ""}
             for x in json.loads(r.stdout) if x.get("isPrivate") is False and not x.get("isArchived")]
+
+
+def from_template(repo: str) -> bool:
+    """Made from the template with GitHub's "Use this template", or carrying its sync manifest."""
+    made = (api(f"repos/{repo}") or {}).get("template_repository") or {}
+    return str(made.get("full_name", "")).lower() == TEMPLATE.lower() or \
+        api(f"repos/{repo}/contents/tools/template_sync.json") is not None
 
 
 def app_id(name: str) -> str:
@@ -122,7 +144,10 @@ def manifest(repo: str, apps: list[dict]) -> dict:
     for a in apps:
         name = a["repository"].split("/")[1]
         out.append({"id": app_id(name), "name": name.replace("-", " "), "kind": "app", "repository": a["repository"],
-                    "branch": a["branch"], "platforms": [], "active": True, "local_dir": name})
+                    "branch": a["branch"], "platforms": [], "active": True, "local_dir": name,
+                    # A repository that was not made from the template keeps its own shape: the sync
+                    # updates shared files it already has and never adds the template's.
+                    **({} if a.get("from_template") else {"sync": {"add_new_files": False}})})
     return {"name": "Fleet", "template": TEMPLATE, "fleet_repository": repo, "apps": out,
             "week": {"reset_weekday": "wednesday", "reset_time": "05:00", "time_zone": time_zone()},
             "owner_words": ["you", "the owner"]}
@@ -135,9 +160,25 @@ def default_folder(name: str) -> Path:
     return here / name
 
 
+def machine_config() -> dict:
+    """This machine's fleet settings. Read before anything is made, so a file that cannot be
+    read stops the work while there is still nothing to undo."""
+    path = common.state_dir() / "config.json"
+    if not path.exists():
+        return {}
+    try:
+        config = json.loads(path.read_text())
+        if not isinstance(config, dict):
+            raise ValueError("it is not an object")
+    except (OSError, ValueError) as why:
+        raise Stop(f"{path} cannot be read ({why}). Fix or remove it, then run this again. "
+                   "Nothing was changed.") from None
+    return config
+
+
 def set_checkout(folder: Path) -> None:
     path = common.state_dir() / "config.json"
-    config = json.loads(path.read_text()) if path.exists() else {}
+    config = machine_config()
     if config.get("fleet_checkout") == str(folder):
         return
     if config.get("fleet_checkout"):
@@ -186,7 +227,7 @@ def write_fleet(folder: Path, repo: str, chosen: list[dict]) -> None:
         run(["git", "init", "-q", "-b", "main"], cwd=folder)
         run(["git", "remote", "add", "origin", f"https://github.com/{repo}.git"], cwd=folder)
         run(["git", "add", "-A"], cwd=folder)
-        run(["git", "commit", "-q", "-m", "My fleet"], cwd=folder)
+        run(["git", "commit", "-q", "-m", "My fleet"], cwd=folder, env=author())
     except (Stop, OSError) as why:
         for made in [".git", ".github", "handoffs"]:
             shutil.rmtree(folder / made, ignore_errors=True)
@@ -242,6 +283,7 @@ def create(login: str, apps: list[str], repo: str | None, folder: Path | None, y
     name = repo.split("/")[1]
     folder = (folder or default_folder(name)).expanduser().resolve()
     page = f"https://{repo.split('/')[0].lower()}.github.io/{name}/"
+    _ = machine_config()    # first, while there is nothing to undo
     there = api(f"repos/{repo}")
     if there is not None and not ours(there, login):
         raise Stop(f"{repo} belongs to someone else. Name one of your own with --repo.")
@@ -276,13 +318,14 @@ def create(login: str, apps: list[str], repo: str | None, folder: Path | None, y
     print(f"This makes the public repository {repo} with {', '.join(a['repository'] for a in chosen)}, "
           f"a checkout at {folder}, and a page at {page}.")
     print(PAGE_WARNING)
+    print(ON_THIS_MACHINE.format(skills=", ".join(json.loads((KIT / "plugins.json").read_text())["core"])))
     if not yes:
         print("Nothing was created. Add --yes to make it.")
         return 2
     if not written_for(folder, repo, chosen):
         if folder.exists() and any(folder.iterdir()):
             raise Stop(f"{folder} already has files. Name another with --folder.")
-        write_fleet(folder, repo, chosen)
+        write_fleet(folder, repo, [{**a, "from_template": from_template(a["repository"])} for a in chosen])
     if there is None:
         run(["gh", "repo", "create", repo, "--public", "--description", "My fleet of apps"])
     try:
