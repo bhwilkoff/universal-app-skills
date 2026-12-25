@@ -71,7 +71,7 @@ function pulseLines(p) {
   const rv = p.reviews;
   if (rv) {
     out.push(rv.new
-      ? `${plural(rv.new, "new review", "new reviews")} in ${rv.days} days; the lowest is ${plural(rv.lowest.rating, "star", "stars")} on ${rv.lowest.store}: ${rv.lowest.text}`
+      ? `${plural(rv.new, "new review", "new reviews")} in ${rv.days} days; the lowest is ${plural(rv.lowest.rating, "star", "stars")} on ${rv.lowest.store}.`
       : `No new reviews in ${rv.days} days.`);
   }
   const v = p.vitals;
@@ -496,7 +496,7 @@ function candidates(app, data, now = new Date()) {
   const tz = (data.week_config && data.week_config.time_zone) || TZ;
   const out = [];
   const p = app.pulse_data;
-  const pulseSrc = { label: "Pulse", url: app.pulse || (p && p.url) || null };
+  const pulseSrc = { label: "Pulse", url: app.pulse || (p && p.url) || `#/app/${app.id}` };
   if (pulseFresh(app)) {
     for (const s of p.stores || []) {
       if (s.class === "stop") out.push({ kind: "pulse", prio: 1, text: `${s.store} ${words(s.state)} ${shown(s.version) || ""} for ${s.platform}.`.replace(/\s+/g, " "), quoted: false, source: pulseSrc });
@@ -562,7 +562,7 @@ function needsYou(data, now = new Date(), thresholds = THRESHOLDS) {
   for (const app of data.apps || []) {
     if (pulseFresh(app)) {
       for (const n of app.pulse_data.needs || []) {
-        if (n.tier === "decide") add(app.id, { kind: "pulse", text: n.text, quoted: false, source: { label: "Pulse", url: app.pulse || app.pulse_data.url }, live: true, rank: 1 });
+        if (n.tier === "decide") add(app.id, { kind: "pulse", text: n.text, quoted: false, source: { label: "Pulse", url: app.pulse || app.pulse_data.url || `#/app/${app.id}` }, live: true, rank: 1 });
       }
     }
   }
@@ -667,7 +667,7 @@ function featuresFor(app) {
   const par = n.parity && n.parity.planned ? n.parity.planned : [];
   const reviews = [];
   const lo = app.pulse_data && app.pulse_data.reviews && app.pulse_data.reviews.lowest;
-  if (lo && lo.rating <= 3) reviews.push({ text: `${plural(lo.rating, "star", "stars")} on ${lo.store}: ${lo.text}`, source: { label: "Pulse", url: app.pulse || null } });
+  if (lo && lo.rating <= 3) reviews.push({ text: `${plural(lo.rating, "star", "stars")} on ${lo.store}`, source: { label: "Pulse", url: app.pulse || `#/app/${app.id}/reviews` } });
   const issues = (app.issues || []).map((i) => ({ text: i.title, quoted: true, source: { label: `Issue #${i.number}`, url: i.url }, created_at: i.created_at, opened_by: i.opened_by }));
   return { parity: par, questions: n.questions || [], reviews, issues, declined: n.declined || 0, underWay: (n.parity && n.parity.under_way) || 0 };
 }
@@ -1296,6 +1296,7 @@ if (typeof document !== "undefined") (function () {
       links(app),
       numbers.nav(app, ""),
       numbers.tiles(app, data.number_columns),
+      numbers.signals(app),
       h("h2", { text: "Next" }),
       written ? h("div", { class: "nexts" }, h("p", { class: "ntitle", text: written.title }), h("p", { class: "nwhy muted", text: written.why }),
         h("p", { class: "source muted" }, srcLink(written.source))) : h("p", { class: "muted", text: "No next step written yet." }),
@@ -1376,13 +1377,15 @@ if (typeof document !== "undefined") (function () {
   function fromPulse(app, limit) {
     const p = app.pulse_data;
     if (!p || p.unreadable) return null;
-    const to = app.pulse || p.url;
-    const rows = [...pulseLines(p), ...(p.needs || []).filter((n) => n.rule !== "inflight").map((n) => n.text)];
+    const to = app.pulse || p.url || (app.numbers ? `#/app/${app.id}` : null);
+    // An app's own page already lists these under Needs attention.
+    const listed = !limit && app.numbers && app.numbers.detail;
+    const rows = [...pulseLines(p), ...(listed ? [] : (p.needs || []).filter((n) => n.rule !== "inflight").map((n) => n.text))];
     if (!rows.length) return null;
     const shownRows = limit ? rows.slice(0, limit) : rows;
     return h("div", { class: "frompulse" },
       h("h4", {}, to ? link(to, "From Pulse") : "From Pulse"),
-      h("ul", {}, shownRows.map((r) => h("li", {}, r)), rows.length > shownRows.length ? h("li", {}, to ? link(to, `${rows.length - shownRows.length} more in Pulse`) : `${rows.length - shownRows.length} more`) : null));
+      h("ul", {}, shownRows.map((r) => h("li", {}, r)), rows.length > shownRows.length ? h("li", {}, to ? link(to, `${rows.length - shownRows.length} more`) : `${rows.length - shownRows.length} more`) : null));
   }
 
   function facts(app) {
