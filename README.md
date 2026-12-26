@@ -32,6 +32,14 @@ A skill can be called by name, like `/app-tv:roku-brightscript-app`, and Claude 
 claude plugin marketplace update universal-app-skills && claude plugin update app-method@universal-app-skills
 ```
 
+Apps made from the template also use the `fleet` plugin, which names the skills each piece of work needs. Update each plugin you installed by name:
+
+```
+claude plugin update fleet@universal-app-skills
+```
+
+A copy made before December 2026 does not update on its own. In its `.claude/settings.json`, add `"autoUpdate": true` to the `universal-app-skills` entry under `extraKnownMarketplaces`.
+
 ## Install in the Claude app
 
 In claude.ai or the desktop app, open Customize, then Plugins, then Add, then Add marketplace, and add `bhwilkoff/universal-app-skills` from a repository. Plugins added there follow your account into Chat, Cowork and Claude Code.
