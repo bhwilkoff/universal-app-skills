@@ -39,6 +39,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))     # `python3 -I` leaves it out
+import devlease  # noqa: E402  this Mac's limits and its one build slot
+
+devlease.OWNER = "mac-runner"
 HOME = Path(os.environ.get("MAC_RUNNER_REAL_HOME") or Path.home())
 ROOT = Path(os.environ.get("MAC_RUNNER_ROOT") or HOME / ".mac-runner")
 BIN = ROOT / "bin"
@@ -56,6 +60,7 @@ EXPECT = ROOT / "expect.json"       # what the one job may be; read by the hook
 ASSIGNED = ROOT / "assigned.json"   # which run the hook let in, or turned away
 REFUSED = ROOT / "refused.json"     # runs whose job was turned away, owed a rerun of that job
 GAVE_UP = ROOT / "gave-up.json"     # queued GitHub jobs not to take again
+TAKEN_BACK = ROOT / "taken-back.json"   # runs the bot ran again, since run again as the owner
 LOG = ROOT / "mac-runner.log"
 LABEL = "org.humanshaped.mac-runner"
 PLIST = HOME / "Library" / "LaunchAgents" / (LABEL + ".plist")
@@ -70,9 +75,7 @@ ASK_STEP = "Ask the Mac runner"     # the step name in reusable-apple-runner.yml
 PREFIX = "hsmac-"
 EVENTS = ("push", "pull_request", "workflow_dispatch", "schedule")
 POLICY = "all_external_contributors"
-MIN_FREE_MEMORY = 25                # percent
-MIN_FREE_DISK = 30                  # GB
-MAX_LOAD_PER_CPU = 2.0
+MAX_LOAD_PER_CPU = 2.0      # the owner, 2026-12-25; one build slot keeps repositories from stacking
 CLAIM_WAIT = 240                    # a registered runner that gets no job is withdrawn
 CONNECT_WAIT = 90                   # a runner that has not connected by then is being blocked
 JOB_LIMIT = 2 * 60 * 60
@@ -245,28 +248,18 @@ def never_connected(output, seconds):
 
 
 def unhealthy(facts):
-    """Why the Mac is needed for something else right now, or None."""
-    if not facts["ac"]:
+    """Why the Mac is needed for something else right now, or None. The limits are the ones every
+    local build keeps (devlease.py)."""
+    if facts.get("battery"):
         return "on battery"
-    if facts["pressure"] >= 4:
-        return "memory pressure is critical"
-    if facts["free_memory"] < MIN_FREE_MEMORY:
-        return f"only {facts['free_memory']}% of memory free"
-    if facts["free_disk"] < MIN_FREE_DISK:
-        return f"only {facts['free_disk']} GB of disk free"
-    if facts["load"] > MAX_LOAD_PER_CPU * facts["cpus"]:
-        return f"load is {facts['load']:.0f}"
-    return None
+    if facts.get("building"):
+        return "a build is running here: " + facts["building"]
+    return devlease.short_of(facts, max_load=MAX_LOAD_PER_CPU * facts.get("cpus", 8)) or None
 
 
 def measure():
-    pressure = run("sysctl", "-n", "kern.memorystatus_vm_pressure_level").stdout.strip()
-    free = re.search(r"free percentage:\s*(\d+)", run("memory_pressure", "-Q").stdout)
-    return {"ac": "AC Power" in run("pmset", "-g", "batt").stdout,
-            "pressure": int(pressure or 4),
-            "free_memory": int(free.group(1)) if free else 0,
-            "free_disk": int(shutil.disk_usage(str(HOME)).free / 1e9),
-            "load": os.getloadavg()[0], "cpus": os.cpu_count() or 1}
+    return {**devlease.measure(), "battery": "Battery Power" in run("pmset", "-g", "batt").stdout,
+            "building": devlease.slot_holder()}
 
 
 # ---------------------------------------------------------------- shims and hook
@@ -359,9 +352,10 @@ def install_self():
     BIN.mkdir(parents=True, exist_ok=True)
     me, target = Path(__file__).resolve(), BIN / "mac_runner.py"
     if me != target.resolve():
-        fresh = target.with_suffix(".new")           # a running job reads this file: swap it whole
-        shutil.copy2(me, fresh)
-        fresh.replace(target)
+        for name in ("devlease.py", me.name):        # what this file imports goes first
+            fresh = BIN / (name + ".new")            # a running job reads these: swap them whole
+            shutil.copy2(me.with_name(name), fresh)
+            fresh.replace(BIN / name)
     write_shims()
     COMMAND.parent.mkdir(parents=True, exist_ok=True)
     COMMAND.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{target}" "$@"\n')
@@ -625,6 +619,35 @@ def rerun_refused(github):
                 continue
         del owed[run_id]
         write_json(REFUSED, owed)
+
+
+def take_back(github, repo, info, owner, settings):
+    """A run GitHub's bot started again (a retry after GitHub handed out no Mac) is refused here:
+    only the owner's runs come to this Mac, and here they run as the owner. So the owner's own
+    change is run again as the owner, the whole run, once, so its router asks this Mac first.
+    True when it was. GitHub's own retries elsewhere are left as they are."""
+    if (info.get("triggering_actor") or {}).get("login") != "github-actions[bot]":
+        return False
+    name = info.get("name") or ""
+    if refusal({**info, "triggering_actor": {"login": owner}}, owner, repo) \
+            or NEVER.search(name) or name in settings.get("skip", ()):
+        return False
+    done = read_json(TAKEN_BACK, {})
+    if str(info["id"]) in done:
+        return False
+    path = f"/repos/{repo}/actions/runs/{info['id']}"
+    if any(j["status"] == "in_progress" for j in github("GET", path + "/jobs?per_page=50")["jobs"]):
+        return False                                  # not while part of it is working
+    write_json(TAKEN_BACK, {**done, str(info["id"]): int(time.time())})
+    github("POST", path + "/cancel", missing={})
+    for _ in range(40):
+        github.cache.pop(path, None)
+        if github("GET", path).get("status") == "completed":
+            break
+        time.sleep(3)
+    github("POST", path + "/rerun", missing={})
+    say("run again as", owner + ":", repo, name, info["id"])
+    return True
 
 
 # ---------------------------------------------------------------- one job
@@ -898,10 +921,13 @@ def daemon():
     say("started for", ", ".join(repos))
     offered, since = True, None
     me = Path(__file__).resolve()
-    started_as = digest(me)
+
+    def code():
+        return digest(me), digest(me.with_name("devlease.py"))
+    started_as = code()
     tidy_up()
     while ON.exists() or read_json(CLAIMED, {}) or read_json(RERUN, {}) or read_json(REFUSED, {}):
-        if digest(me) not in (started_as, ""):       # between jobs only: `serve` blocks this loop
+        if "" not in code() and code() != started_as:         # between jobs only: `serve` blocks this loop
             say("updated; restarting")
             os.execv(sys.executable, [sys.executable, "-u", str(me), "daemon"])
         try:
@@ -941,6 +967,8 @@ def daemon():
                 for repo, info, label, asked in found:
                     key = (repo, label, asked, info["id"])
                     no = refusal(info, owner, repo) or (None if require_approval(github, repo) else "approval setting")
+                    if no and take_back(github, repo, info, owner, settings):
+                        break
                     if no:
                         if key not in served:
                             say("refused", repo, info["id"], no)
@@ -955,13 +983,14 @@ def daemon():
                         runs, safe = takeable(github, repo, label, owner, settings)
                         if not safe:                 # GitHub could hand this runner a job it must not have
                             continue
-                    served.add(key)
-                    withdraw(github, repos)          # busy: others go straight to GitHub
-                    renewed.clear()
-                    offered = False
-                    cooling[key] = time.time() + COOL_OFF     # stands if it fails or nothing comes
-                    if serve(github, owner, repo, info, label, asked, install_runner(github), runs):
-                        del cooling[key]
+                    with devlease.hold([devlease.SLOT], task=f"job in {repo}"):
+                        served.add(key)
+                        withdraw(github, repos)      # busy: others go straight to GitHub
+                        renewed.clear()
+                        offered = False
+                        cooling[key] = time.time() + COOL_OFF     # stands if it fails or nothing comes
+                        if serve(github, owner, repo, info, label, asked, install_runner(github), runs):
+                            del cooling[key]
                     break
         except Exception as error:                   # one bad answer never ends the daemon
             say("error:", type(error).__name__, error)
