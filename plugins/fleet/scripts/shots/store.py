@@ -122,6 +122,8 @@ class Set:
             mine = self.manifest.setdefault("lanes", {}).get(lane)
             if not mine or theirs.get("time", 0) > mine.get("time", 0):
                 self.manifest["lanes"][lane] = dict(theirs)
+        if other.manifest.get("absent", {}).get("time", 0) > self.manifest.get("absent", {}).get("time", 0):
+            self.manifest["absent"] = dict(other.manifest["absent"])
         for name, theirs in other.manifest["pairs"].items():
             mine = self.manifest["pairs"].get(name)
             tries = [r["try"] for r in (mine, theirs) if r and r.get("try")]
@@ -213,6 +215,13 @@ def publish(folder, url, *, private, public="", message="Current screens", tries
         if pairs is not None:
             mine.prune(pairs)
             mine.save()
+        from shots import verify
+        for name, row in list(mine.manifest["pairs"].items()):
+            # An engine from before the rule may still have taken one. It leaves the set and the branch.
+            if row.get("file") and verify.real_device(row.get("source") or "") and row.get("time", 0) >= verify.REAL_SINCE:
+                print(f"dropped  {name}: {verify.NOT_SEALED}")
+                del mine.manifest["pairs"][name]
+                mine.save()
         for name, row in mine.manifest["pairs"].items():
             why = row.get("file") and refuse(row, private, public)
             if why:
