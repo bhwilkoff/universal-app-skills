@@ -237,6 +237,24 @@ class Lane:
     def sealed(self):
         return self.emulator and verify.github_hosted()
 
+    @property
+    def real(self):
+        return not self.emulator
+
+    def only_ours(self):
+        """On a bench device: raise when the window in front is not the capture build's, the keyboard is up (it suggests the
+        person's words), or another app has a window on the screen."""
+        focus = self.shell("dumpsys window | grep -E 'mCurrentFocus'")
+        if f" {self.build}/" not in focus:
+            raise RuntimeError("something else was in front of the app")
+        if "mInputShown=true" in self.shell("dumpsys input_method | grep mInputShown"):
+            raise RuntimeError("the keyboard was up")
+        if "dumped to" in self.shell("uiautomator dump /sdcard/shots-ui.xml", timeout=60):
+            xml = self.adb("exec-out", "cat", "/sdcard/shots-ui.xml", binary=True).stdout
+            others = {n.get("package") for n in ElementTree.fromstring(xml).iter("node")} - {self.build, "com.android.systemui", None, ""}
+            if others:
+                raise RuntimeError(f"{', '.join(sorted(others))} was on the screen")
+
     def adb(self, *args, **kw):
         return run(adb_path(), "-s", self.serial, *args, **kw)
 
@@ -394,6 +412,8 @@ class Lane:
         size, density = TABLET if shape == "Android tablet" else (was.get("size") or "reset", was.get("density") or "reset")
         self.shell(f"wm size {size}; wm density {density}")
         self.shell(f"settings put system user_rotation {1 if shape.endswith('sideways') else 0}")
+        if self.emulator:      # an emulator does not turn for the setting alone
+            self.shell(f"cmd window user-rotation lock {1 if shape.endswith('sideways') else 0}")
         time.sleep(3)
         self.shape = shape
 
@@ -464,12 +484,23 @@ class Lane:
                 words = self.words(after)
                 since = since or time.time()
                 if late or time.time() - since >= STILL or re.search(expect, verify.flat(words), re.I):
-                    break
+                    # reading the words takes seconds, and an app can go on to another screen
+                    again = before
+                    self.frame(again)
+                    held = verify.same(after, before, top=STRIP) >= verify.SETTLED
+                    shutil.copyfile(before, after)
+                    if held or late:
+                        still = still and held
+                        break
+                    since = None
+                    continue
             else:
                 since = None
             shutil.copyfile(after, before)
         if not self.front():
             raise RuntimeError("not in front")
+        if self.real:
+            self.only_ours()
         kept = self.out / "picture.png"
         shutil.copyfile(after, kept)
         return kept, words, [], not still

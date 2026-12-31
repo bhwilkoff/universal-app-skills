@@ -165,6 +165,21 @@ def lane_of(shape):
     return next((name for name, shapes in LANES.items() if shape in shapes), None)
 
 
+def this_code(app):
+    """For a pull: a picture of the screen as this checkout draws it counts over a newer one of another branch's."""
+    keys = {store.pair_id(p["surface"], p["shape"]): app.key(p) for p in app.pairs}
+    return lambda name, row: row.get("key") == keys.get(name)
+
+
+def merged_code(app):
+    """For a publish: a picture of the default branch's code counts over a newer one of a branch that is not merged."""
+    said = app.git("ls-remote", "origin", "HEAD").split()
+    app.git("fetch", "-q", "origin", "HEAD")
+    return lambda name, row: bool(said) and subprocess.run(
+        ["git", "-C", str(app.root), "merge-base", "--is-ancestor", row.get("commit") or "-", said[0]],
+        capture_output=True, timeout=60).returncode == 0
+
+
 def standing(app, set_):
     """[(pair, state, why it is not current)] for every pair of the roster."""
     out = []
@@ -208,22 +223,29 @@ def workers(app, set_, lane=None):
 
 
 def share(app, set_, lane, worker, tried=(), now=None):
-    """The next screens for one of several workers on one list: from its own part first, then from the end of another's, so a
-    worker GitHub never started loses nothing. The parts are cut from the whole list, which is the same for every worker.
-    `now`: the device that is started, whose screens another part's are taken from first."""
+    """The next screens for one of several workers on one list, so that a worker GitHub never started loses nothing.
+
+    Starting a second simulator on one Mac took 16 minutes, and the first took 3, so each worker starts with a kind of device of
+    its own and stays with it (`now`, the one that is started) while anything is owed there. Workers on one device each take their
+    own part of its list, then the end of another's. The parts are cut from the whole list, which is the same for every worker."""
     k, n = (int(x) for x in worker.split("/"))
-    line = sorted((p for p in app.pairs if p["shape"] in LANES[lane]), key=lambda p: LANES[lane].index(p["shape"]))
-    part = {(p["surface"], p["shape"]): i * n // len(line) + 1 for i, p in enumerate(line)}
+    every = [p for p in app.pairs if p["shape"] in LANES[lane]]
     left = collections.defaultdict(list)
     for pair in owed(app, set_, lane):
-        name = (pair["surface"], pair["shape"])
-        if name not in tried:
-            left[part[name]].append(pair)
-    if left[k]:
-        return left[k][:SHARE]
-    others = [left[(k + step - 1) % n + 1] for step in range(1, n) if left[(k + step - 1) % n + 1]]
-    others.sort(key=lambda pairs: device(pairs[-1]["shape"]) != now)
-    return others[0][-HELP:] if others else []
+        if (pair["surface"], pair["shape"]) not in tried:
+            left[device(pair["shape"])].append(pair)
+    if not left:
+        return []
+    kinds = list(dict.fromkeys(device(shape) for shape in LANES[lane] if any(p["shape"] == shape for p in every)))
+    kind = next((d for d in (now, kinds[(k - 1) % len(kinds)]) if left.get(d)), None) or max(left, key=lambda d: len(left[d]))
+    line = sorted((p for p in every if device(p["shape"]) == kind), key=lambda p: LANES[lane].index(p["shape"]))
+    part = {(p["surface"], p["shape"]): i * n // len(line) + 1 for i, p in enumerate(line)}
+    parts = collections.defaultdict(list)
+    for pair in left[kind]:
+        parts[part[(pair["surface"], pair["shape"])]].append(pair)
+    if parts[k]:
+        return parts[k][:SHARE]
+    return next(parts[other] for other in ((k + step - 1) % n + 1 for step in range(1, n)) if parts[other])[-HELP:]
 
 
 def owed(app, set_, lane, only=None, again=False, shape_only=None):
@@ -254,6 +276,9 @@ def run(app, lane, only=None, again=False, max_minutes=20, make_lane=None, shape
     if not todo:
         set_.save()
         print(f"{app.name}: nothing is owed on the {lane} lane.")
+        for pair, state, why in standing(app, set_):
+            if state == "stale" and pair["shape"] in LANES[lane]:
+                print(f"not retaken  {pair['surface']}, {pair['shape']}: {why}")
         return 0, 0
     commit = app.git("rev-parse", "HEAD")
     broke = set_.manifest.get("lanes", {}).get(lane, {})
@@ -275,10 +300,20 @@ def run(app, lane, only=None, again=False, max_minutes=20, make_lane=None, shape
     began = time.time()
     try:
         opened = make_lane(app.root, app.config)
-        if not getattr(opened, "sealed", False):         # before the lane touches a device, installs, or looks
+        sealed = getattr(opened, "sealed", False)        # before the lane touches a device, installs, or looks
+        real = not sealed and getattr(opened, "real", False)
+        if not sealed and not real:
             held = RuntimeError(verify.NOT_SEALED)
             held.away = True                             # no screen's try is used up, and the lane is not broken
             raise held
+        if real:
+            left = [p for p in todo if verify.shows_others(p["surface"], routes.route(app.config, p["surface"], p["shape"]))]
+            for p in left:
+                print(f"left to GitHub's simulators  {p['surface']}, {p['shape']}: it can show other people")
+            todo = [p for p in todo if p not in left]
+            if not todo:
+                set_.save()
+                return 0, 0
         taker = opened.__enter__()
     except (RuntimeError, OSError, subprocess.SubprocessError) as err:
         # The machine or the build failed, not a screen: no screen's try is used up, and the lane is counted.
@@ -333,6 +368,7 @@ def capture(app, set_, taker, todo, commit, end, tally):
     are judged alike, so the quick one keeps nothing the patient one would refuse."""
     from PIL import Image
     private, public, never = verify.private_words(), app.public(), app.config.get("never_says", [])
+    bench = not getattr(taker, "sealed", False) and getattr(taker, "real", False)
     route = lambda pair: routes.route(app.config, pair["surface"], pair["shape"])
 
     def judged(pair, picture, words, errors):
@@ -342,7 +378,9 @@ def capture(app, set_, taker, todo, commit, end, tally):
                   if r["shape"] == shape and r["surface"] != surface and r.get("file") and alike(r["surface"]) != alike(surface)]
         reason = verify.judge(picture, words, shape=shape, expect=route(pair)["expect"], never_says=never, private=private,
                               public=public, others=others, errors=errors)
-        if reason == "private":
+        if not reason and bench:
+            reason = verify.stranger(words, public)
+        if reason == "private" or (reason and bench):       # nothing refused from a real device is set aside to look at
             Path(picture).unlink(missing_ok=True)
         return reason
 
@@ -370,6 +408,8 @@ def capture(app, set_, taker, todo, commit, end, tally):
         else:
             set_.keep(surface, shape, webp, key=key, commit=commit, source=taker.source + (", still moving" if moving else ""),
                       build=getattr(taker, "build", "web:local"), size=size, words=verify.flat(words), hashed=verify.twin_hash(picture))
+        if bench:
+            set_.get(surface, shape)["screened"] = verify.SCREENING
         tally["kept"] += 1
         print(f"kept     {surface} | {shape} [{took:.0f}s]", flush=True)
         set_.save()
@@ -468,8 +508,28 @@ def work(app, worker, max_minutes, only=None):
 
 def control(app, taker, todo, lane):
     """One screen, asked for with other screens' words, must be refused. When every one of them accepts it, the run cannot tell
-    screens apart. One that accepts it proves nothing: a sheet shows the screen it lies on."""
-    first = todo[0]
+    screens apart. One that accepts it proves nothing: a sheet shows the screen it lies on. A screen that will not open says
+    nothing of the others, so the next is asked, up to three; it is still tried, and refused, in its turn."""
+    failed, screens = None, {}
+    for pair in todo:
+        screens.setdefault(pair["surface"], pair)
+    for first in list(screens.values())[:3]:
+        try:
+            return told_apart(app, taker, first, lane)
+        except Alike:
+            raise
+        except TROUBLE as err:
+            if getattr(err, "over", False):
+                raise
+            failed = err
+    raise failed
+
+
+class Alike(RuntimeError):
+    """A picture was accepted with every other screen's words."""
+
+
+def told_apart(app, taker, first, lane):
     found = routes.route(app.config, first["surface"], first["shape"])
     others = []
     for pair in app.pairs:
@@ -487,13 +547,25 @@ def control(app, taker, todo, lane):
             if getattr(err, "over", False) or not getattr(err, "stuck", False):
                 raise
     if all(not verify.judge(picture, words, shape=first["shape"], expect=other, errors=errors) for other in dict.fromkeys(others)):
-        raise RuntimeError(f"the control failed: {first['surface']} was accepted with every other screen's `expect` (/{others[0]}/). "
-                           "Nothing was kept. Make each `expect` name something only its own screen says")
+        raise Alike(f"the control failed: {first['surface']} was accepted with every other screen's `expect` (/{others[0]}/). "
+                    "Nothing was kept. Make each `expect` name something only its own screen says")
+
+
+def behind(app):
+    """What to say when this checkout does not hold the code the pictures are taken from: each picture is compared with HEAD."""
+    said = app.git("ls-remote", "origin", "HEAD").split()
+    if not said or subprocess.run(["git", "-C", str(app.root), "merge-base", "--is-ancestor", said[0], "HEAD"],
+                                  capture_output=True, timeout=60).returncode == 0:
+        return ""
+    return (f"This checkout is at {app.git('rev-parse', '--short', 'HEAD')}, without origin's {said[0][:9]}. Pictures are compared "
+            "with this checkout's code, so newer ones can show as stale. Pull first.")
 
 
 def status(app, why=False):
     set_ = store.Set(app.folder)
     rows = standing(app, set_)
+    if behind(app):
+        print(behind(app))
     by = collections.defaultdict(collections.Counter)
     for pair, state, _ in rows:
         by[pair["shape"]][state] += 1
@@ -567,7 +639,7 @@ def publish(app):
     has = [(p["surface"], p["shape"]) for p in app.pairs]
     set_.prune(has)
     set_.save()
-    made = store.publish(app.folder, app.url, private=verify.private_words(), public=app.public(), pairs=has,
+    made = store.publish(app.folder, app.url, private=verify.private_words(), public=app.public(), pairs=has, rank=merged_code(app),
                          message=f"Current screens of {app.name}", index=lambda: index(app, store.Set(app.folder)))
     print(f"Published {made[:10]} to the screens branch of {app.name}.")
 
@@ -628,9 +700,6 @@ def main(argv=None):
                 raise RuntimeError(f"name a lane: {', '.join(LANES)}")
             if a.command == "due":
                 needs = "android" if a.lane in android.SHAPES else "apple"
-                if a.lane == "ios":             # a real device is not photographed (verify.NOT_SEALED), so no Mac builds an app for one
-                    print(0)
-                    return 0
                 print(len(owed(app, store.Set(app.folder), a.lane, a.only, a.again)) if needs in app.config.get("app", {}) or a.lane == "web" else 0)
                 return 0
             if a.lane in android.SHAPES:
@@ -668,7 +737,7 @@ def main(argv=None):
                 raise RuntimeError(f"there is no picture of {a.screen}")
             print("\n".join(map(str, paths)))
         elif a.command == "pull":
-            head = store.pull(app.folder, app.url)
+            head = store.pull(app.folder, app.url, this_code(app))
             print(f"Read {head[:10]}." if head else "Nothing is published yet.")
         elif a.command == "publish":
             publish(app)
