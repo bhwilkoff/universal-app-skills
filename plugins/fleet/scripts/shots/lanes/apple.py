@@ -24,7 +24,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import roster
-from shots import store, verify
+from shots import benchrow, store, verify
 
 HERE = Path(__file__).resolve().parents[1]
 SIMS = {"iPhone": "iPhone 17 Pro", "iPad": "iPad Pro 13-inch (M5)", "Duo": "iPhone Duo"}
@@ -92,6 +92,75 @@ def door(config, surface, how, shape):
 
 def capture_id(config):
     return config["app"]["apple"]["id"] + ".shots"
+
+
+# All a Mac capture build is signed with on the owner's Mac: a sandbox, so that it cannot read or write their files, and the
+# network. Nothing here names a folder, a device, or a keychain group.
+MAC_RIGHTS = {"com.apple.security.app-sandbox": True, "com.apple.security.network.client": True}
+
+
+# Firewalls that put an alert on the screen the first time an app they do not know connects.
+ASKING = "com.objective-see.lulu|/LuLu.app/|at.obdev.littlesnitch|/Little Snitch"
+
+
+def asking_firewall():
+    """Whether such a firewall runs here. No answer counts as yes."""
+    return run("pgrep", "-f", ASKING, check=False).returncode != 1
+
+
+def sandbox(app, identity=None, network=True):
+    """Sign a Mac capture build so that it runs in a sandbox of its own id, `.shots`. Code inside it is signed first, with no
+    rights; extensions and login items are removed, since a capture needs none and each would need rights of its own. With a
+    team's identity the sandbox's folder stays this build's from one run to the next, and macOS asks nothing."""
+    app = Path(app)
+    for extra in ("PlugIns", "Extensions", "Library/LoginItems"):
+        shutil.rmtree(app / "Contents" / extra, ignore_errors=True)
+    if identity is None:
+        found = run("security", "find-identity", "-v", "-p", "codesigning", check=False).stdout
+        who = re.search(r"\b([0-9A-F]{40})\b \"Apple Development", found)
+        identity = who[1] if who else "-"
+    rights = app.parent / "mac-rights.plist"
+    rights.write_bytes(plistlib.dumps({k: v for k, v in MAC_RIGHTS.items() if network or "network" not in k}))
+    inside = [p for p in app.rglob("*") if p.suffix in (".framework", ".dylib", ".xpc", ".app", ".bundle") and not p.is_symlink()
+              and (p.suffix != ".bundle" or (p / "Contents" / "MacOS").is_dir())]
+    for inner in sorted(inside, key=lambda p: len(p.parts), reverse=True):
+        run("codesign", "--force", "--sign", identity, inner, timeout=120)
+    run("codesign", "--force", "--sign", identity, "--entitlements", rights, app, timeout=120)
+    sandboxed(app)
+
+
+def sandboxed(app):
+    """Raise unless the app's own signature puts it in a sandbox and gives it nothing but the two rights."""
+    said = run("codesign", "-d", "--entitlements", "-", "--xml", app, check=False).stdout
+    rights = {}
+    with contextlib.suppress(Exception):
+        rights = plistlib.loads(said.encode())
+    if rights.get("com.apple.security.app-sandbox") is not True:
+        raise RuntimeError("the Mac capture build has no sandbox, so it could read and write the owner's files: it is not opened")
+    extra = sorted(set(rights) - set(MAC_RIGHTS))
+    if extra:
+        raise RuntimeError(f"the Mac capture build is signed with {', '.join(extra)} besides its sandbox: it is not opened")
+
+
+def front_pid():
+    """The process number of the app in front, or None. Asks nothing of any app, and needs no permission."""
+    said = run("lsappinfo", "front", check=False, timeout=15).stdout.strip()
+    if not said:
+        return None
+    found = re.search(r"\bpid\W+(\d+)", run("lsappinfo", "info", "-only", "pid", said, check=False, timeout=15).stdout)
+    return int(found[1]) if found else None
+
+
+def may_photograph():
+    """Whether this Mac already lets this process photograph a window. Asking this way shows no prompt."""
+    import ctypes
+    import ctypes.util
+    try:
+        graphics = ctypes.CDLL(ctypes.util.find_library("CoreGraphics"))
+        graphics.CGPreflightScreenCaptureAccess.restype = ctypes.c_bool
+        return bool(graphics.CGPreflightScreenCaptureAccess())
+    except (OSError, AttributeError, TypeError):
+        return False
 
 
 def proven(bundle, config):
@@ -537,9 +606,10 @@ def upright(path, turn=90):
 
 
 class MacLane(Native):
-    """The Mac app on GitHub's Mac, one window photographed by its id."""
+    """The Mac app on GitHub's Mac, or here in a sandbox, one window photographed by its id."""
 
     kind = "mac"
+    stole = False       # it took the owner's focus, so it is not opened again
 
     @property
     def sealed(self):
@@ -560,14 +630,23 @@ class MacLane(Native):
         product = run("sw_vers", "-productVersion").stdout.strip()
         self.here = not os.environ.get("GITHUB_ACTIONS")
         self.source = f"this Mac, macOS {product}, bench" if self.here else f"GitHub's Mac, macOS {product}"
-        if self.here:       # an unsigned app opens only with a signature of some kind; this one carries no entitlement
-            run("codesign", "--force", "--deep", "--sign", "-", self.app, timeout=120)
+        if self.here:
+            if not may_photograph():        # `screencapture` would put a prompt on the owner's screen
+                raise away("this process may not record the screen (System Settings, Privacy & Security, Screen Recording)")
+            asking = asking_firewall()      # it would put an alert on the owner's screen and wait for them
+            if asking and not self.config["app"]["apple"].get("mac_offline"):
+                raise away("a firewall here would ask about this build's network, and with none its screens show what did not "
+                           "load: GitHub's Mac takes these. An app whose Mac screens need no network says `mac_offline`")
+            sandbox(self.app, network=not asking)
             proven(self.app, self.config)
 
     @contextlib.contextmanager
     def showing(self, surface, how, shape):
         env = door(self.config, surface, how, shape)
+        if self.stole:
+            raise Worn("the capture build came to the front, and no more screens are opened here")
         # Here, `open -g` starts it behind what the owner is doing and it is never brought forward.
+        before = front_pid() if self.here else None
         process = Background(self.app, self.binary, env) if self.here else \
             subprocess.Popen([str(self.binary)], env={**os.environ, **env}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         front = ["front"] if env.get("APP_OPEN_SETTINGS") == "1" and not self.here else []
@@ -581,13 +660,20 @@ class MacLane(Native):
                     time.sleep(GAP)
                 raise RuntimeError("the app showed no window")
 
+            def behind():
+                if self.here and before != process.pid and front_pid() == process.pid:
+                    self.stole = True       # a fault in the capture build: it must never take the owner's focus
+                    raise Worn("it came to the front, over what the owner was doing")
+
             def frame(path):
+                behind()
                 with self.timed("taking frames"):
                     run("screencapture", "-x", "-o", f"-l{window()}", path, timeout=60)
 
             def alive(_):
                 if process.poll() is not None:
                     raise RuntimeError("the app was not running when its picture was taken (it closed or crashed)")
+                behind()
 
             time.sleep(2)
             yield frame, alive
@@ -635,14 +721,10 @@ class Background:
             time.sleep(0.2)
 
 
-def test_device(name, platform, path=None):
+def test_device(name, platform, lane="ios"):
     """The row of a test device on this Mac's own bench. Anything marked as a person's is refused."""
-    path = Path(path or BENCH_FILE)
-    rows = json.loads(path.read_text()) if path.is_file() else {}
-    entry = rows.get("devices", rows).get(name)
-    if not entry:
-        raise away(f"{name} is not on this Mac's bench")
-    if entry.get("role") != "test" or entry.get("use") or entry.get("never"):
+    entry = benchrow.may(name, benchrow.LANE_ACTS[lane], lane)
+    if entry.get("role") != "test" or entry.get("use"):
         raise RuntimeError(f"{name} is not a test device, so no capture build goes on it")
     if platform == "tvos" or platform == entry.get("platform"):
         return entry
@@ -711,7 +793,8 @@ class DeviceLane(Native):
 
     def open(self):
         from mac import devlease
-        self.ad, entry = Devicectl(), test_device(self.device, self.platform)     # the owner's own phone is refused here
+        # The owner's own phone is refused here.
+        self.ad, entry = Devicectl(), test_device(self.device, self.platform, "ipad" if self.platform == "ipados" else "ios")
         self.udid = entry["udid"]
         self.lease = devlease.hold([self.device], task="screen pictures", wait=0)
         try:
@@ -854,19 +937,17 @@ class PadLane(DeviceLane):
         return f"the iPad is lying {how}; turn it to take this one"
 
 
-BENCH_FILE = Path.home() / ".device-bench.json"
 # The only things the Duo is ever asked. It is the owner's own phone.
 DUO_VERBS = (("install", "app"), ("process", "launch"), ("process", "terminate"), ("capture", "screenshot"),
              ("info", "processes"), ("info", "displays"))
 
 
-def duo_row(path=None):
-    """The app-only phone's row of this Mac's own bench. Only the owner's file says what may run on it."""
-    data = json.loads(Path(path or BENCH_FILE).read_text())
-    for name, row in data.get("devices", data).items():
-        if name == "duo" and row.get("use") == "app-only":
-            return row
-    raise RuntimeError("this Mac's bench names no app-only `duo`")
+def duo_row():
+    """The app-only phone's row of this Mac's own bench, inside the owner's loan. Only the owner's file says what may run on it."""
+    row = benchrow.may("duo", benchrow.LANE_ACTS["duo"], "duo")
+    if row.get("use") != "app-only":
+        raise away("this Mac's bench names no app-only `duo`")
+    return row
 
 
 def unlisted(row, build):
@@ -874,7 +955,7 @@ def unlisted(row, build):
     own id does not allow it."""
     if build.endswith(".shots") and build in row.get("apps", []):
         return None
-    return f"{build} is not in `apps` of `duo` in ~/.device-bench.json. Only the owner adds it"
+    return f"{build} is not in `apps` of `duo` on this Mac's bench. Only the owner adds it"
 
 
 def active_display(said):
@@ -1047,6 +1128,7 @@ class TvLane(DeviceLane):
             import bench
             import devlease
             self.ad = apple_device
+            benchrow.may(self.device, benchrow.LANE_ACTS["tvos"], "tvos")
             entry = bench.require(self.device, platforms=(self.platform,))     # an owner's personal device is refused here
             if entry.get("role") != "test":
                 raise RuntimeError(f"{self.device} is not a test device, so no capture build goes on it")
